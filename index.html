@@ -113,7 +113,7 @@
 <div class="container mx-auto max-w-6xl">
     <div class="text-center mb-8 animate__animated animate__fadeIn">
         <h1 class="text-4xl md:text-5xl font-bold text-white mb-2 text-shadow-lg">Elite Computer Classes</h1>
-        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">Test Results (2025)</h2>
+        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">Test Results (September 2026)</h2>
     </div>
 
     <div class="card p-6 mb-8">
@@ -124,7 +124,8 @@
                 <option value="august">August 2025</option>
                 <option value="december">December 2025</option>
                 <option value="april">April 2026</option>
-                <option value="june" selected>June 2026</option>
+                <option value="june">June 2026</option>
+                <option value="september" selected>September 2026</option>
             </select>
         </div>
     </div>
@@ -379,7 +380,8 @@
             'august': './result_august.json',
             'december': './result_december.json',
             'april': './result_april.json',
-            'june': './result_june.json'
+            'june': './result_june.json',
+            'september': './result_september.json'
         };
 
         const pdfMap = {
@@ -396,7 +398,7 @@
                     document.getElementById('tableContainer').style.display = 'none';
                     document.getElementById('pdfViewer').src = pdfMap[month];
 
-                    const monthNames = { 'july': 'July 2025', 'august': 'August 2025', 'december': 'December 2025', 'april': 'April 2026', 'june': 'June 2026' };
+                    const monthNames = { 'july': 'July 2025', 'august': 'August 2025', 'december': 'December 2025', 'april': 'April 2026', 'june': 'June 2026', 'september': 'September 2026' };
                     document.getElementById('resultTitle').textContent = `Test Results (${monthNames[month]})`;
                     return;
                 }
@@ -409,7 +411,7 @@
         document.getElementById('pdfContainer').style.display = 'none';
         document.getElementById('tableContainer').style.display = 'block';
 
-        const monthNames = { 'july': 'July 2025', 'august': 'August 2025', 'december': 'December 2025', 'april': 'April 2026', 'june': 'June 2026' };
+        const monthNames = { 'july': 'July 2025', 'august': 'August 2025', 'december': 'December 2025', 'april': 'April 2026', 'june': 'June 2026', 'september': 'September 2026' };
         document.getElementById('resultTitle').textContent = `Test Results (${monthNames[month] || month})`;
 
         try {
@@ -444,7 +446,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        loadResults('june'); // Default to June
+        loadResults('september'); // Default to September
         document.getElementById('monthSelect').addEventListener('change', (e) => loadResults(e.target.value));
         document.getElementById('searchInput').addEventListener('input', filterTable);
     });
