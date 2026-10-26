@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
         body {
             background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
@@ -18,25 +18,25 @@
 
         .card {
             backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            border-radius: 10px;
+            border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.18);
             transition: all 0.3s ease;
         }
 
         .card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-2px);
             box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.45);
         }
 
         .search-input, .month-select {
             transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
         }
 
         .search-input:focus, .month-select:focus {
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.35);
         }
 
         .table-row {
@@ -45,39 +45,45 @@
 
         .table-row:hover {
             background-color: #e0f2fe !important;
-            transform: scale(1.005);
+            transform: scale(1.002);
         }
 
         .top-student {
-            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
             font-weight: 600;
         }
 
-        .rank-1 { background: linear-gradient(135deg, #fef3c7 0%, #f59e0b 100%); }
-        .rank-2 { background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%); }
-        .rank-3 { background: linear-gradient(135deg, #fbcfe8 0%, #ec4899 100%); }
+        .rank-1 { 
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important; 
+        }
+        .rank-2 { 
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important; 
+        }
+        .rank-3 { 
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%) !important; 
+        }
+
+        .highlight {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
 
         @media (max-width: 768px) {
-            .december-table {
-                font-size: 12px;
-                min-width: 400px;
+            .responsive-table {
+                font-size: 13px;
             }
-            
-            .december-table th,
-            .december-table td {
-                padding: 8px 4px !important;
-                white-space: nowrap;
-            }
-            
-            .december-table th:nth-child(n+8),
-            .december-table td:nth-child(n+8) {
-                display: none !important;
+            .responsive-table th,
+            .responsive-table td {
+                padding: 10px 8px !important;
             }
         }
 
-        .fade-in { animation: fadeIn 0.5s ease-in; }
+        .fade-in { animation: fadeIn 0.4s ease-in; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -87,23 +93,22 @@
             border: none;
             border-radius: 10px;
         }
-        
+
         @media (max-width: 768px) {
             .pdf-viewer {
                 height: 70vh;
                 width: 100%;
             }
-            
             .pdf-container {
                 padding: 8px !important;
                 margin: 0 !important;
             }
         }
-        
+
         .pdf-container {
             display: none;
         }
-        
+
         .table-container {
             display: block;
         }
@@ -111,195 +116,262 @@
 </head>
 <body class="text-gray-800 flex flex-col items-center py-8 px-4">
 <div class="container mx-auto max-w-6xl">
+    <!-- Header -->
     <div class="text-center mb-8 animate__animated animate__fadeIn">
-        <h1 class="text-4xl md:text-5xl font-bold text-white mb-2 text-shadow-lg">Elite Computer Classes</h1>
-        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">Test Results (September 2026)</h2>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2 tracking-wide drop-shadow-md">Elite Computer Classes</h1>
+        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">October 2026 - Typing Test Result</h2>
     </div>
 
+    <!-- Month Selection Card -->
     <div class="card p-6 mb-8">
         <div class="relative">
-            <label for="monthSelect" class="block text-sm font-medium text-indigo-900 mb-2">Select Examination Month:</label>
-            <select id="monthSelect" class="month-select w-full p-4 rounded-lg border-0 focus:ring-2 focus:ring-indigo-500 text-lg shadow-md cursor-pointer">
+            <label for="monthSelect" class="block text-sm font-semibold text-indigo-900 mb-2">Select Examination Month & Type:</label>
+            <select id="monthSelect" class="month-select w-full p-4 rounded-lg border-2 border-indigo-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-400 text-lg shadow-sm cursor-pointer font-medium text-indigo-900 bg-white">
+                <option value="october" selected>October 2026 (Typing Test Result)</option>
+                <option value="september">September 2026 (Written Test)</option>
+                <option value="june">June 2026 (Written Test)</option>
+                <option value="april">April 2026 (Written Test)</option>
+                <option value="december">December 2025 (Written Test)</option>
+                <option value="august">August 2025 (Combined Test)</option>
                 <option value="july">July 2025</option>
-                <option value="august">August 2025</option>
-                <option value="december">December 2025</option>
-                <option value="april">April 2026</option>
-                <option value="june">June 2026</option>
-                <option value="september" selected>September 2026</option>
             </select>
         </div>
     </div>
 
-    <div id="pdfContainer" class="card p-2 md:p-4 pdf-container">
+    <!-- PDF Viewer Container (for PDF results like December if available) -->
+    <div id="pdfContainer" class="card p-2 md:p-4 pdf-container mb-8">
         <div class="text-center mb-2 md:mb-4">
-            <h3 class="text-lg md:text-xl font-bold text-indigo-800">Test Result - December 2025</h3>
+            <h3 id="pdfTitle" class="text-lg md:text-xl font-bold text-indigo-800">Test Result PDF</h3>
         </div>
         <div class="w-full overflow-hidden">
             <iframe id="pdfViewer" class="pdf-viewer" src="" type="application/pdf"></iframe>
         </div>
     </div>
 
+    <!-- Table Container -->
     <div id="tableContainer" class="table-container">
-    <div id="writtenTestHeader" class="text-center mb-6" style="display: none;">
-        <h2 class="text-3xl font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 p-4 rounded-lg shadow-lg">Written Test</h2>
-    </div>
-    
-    <div id="topStudentsCard" class="card p-4 mb-8">
-        <div class="w-full">
-            <h3 class="text-xl font-bold text-indigo-800 mb-2 border-b-2 border-indigo-200 pb-1 text-center">OVERALL TOP-10 STUDENTS</h3>
-            <div class="overflow-x-auto">
-                <table id="overallTopTable" class="min-w-full bg-white rounded-lg overflow-hidden">
-                    <thead class="bg-indigo-600 text-white">
-                        <tr>
-                            <th class="p-2 text-left">Rank</th>
-                            <th class="p-2 text-left">Name</th>
-                            <th class="p-2 text-left">Total</th>
+        <!-- Banner Header for Test Type -->
+        <div id="writtenTestHeader" class="text-center mb-6">
+            <h2 id="testTypeBannerTitle" class="text-2xl md:text-3xl font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-4 rounded-xl shadow-lg">
+                ⌨️ TYPING TEST RESULT - 15/10/2026
+            </h2>
+        </div>
+
+        <!-- Top Students Card -->
+        <div id="topStudentsCard" class="card p-4 md:p-6 mb-8">
+            <div class="w-full">
+                <h3 id="topOverallTitle" class="text-xl font-bold text-indigo-800 mb-3 border-b-2 border-indigo-200 pb-2 text-center tracking-wide">
+                    🏆 OVERALL TOP STUDENTS (RANKS 1 - 10)
+                </h3>
+                <div class="overflow-x-auto">
+                    <table id="overallTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                        <thead id="overallTopHead" class="bg-indigo-600 text-white">
+                            <tr>
+                                <th class="p-2.5 text-left">Rank</th>
+                                <th class="p-2.5 text-left">Name</th>
+                                <th class="p-2.5 text-left">Eng Speed</th>
+                                <th class="p-2.5 text-left">Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overallTopBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+
+                <div id="typingWrittenSection" class="flex flex-col md:flex-row mt-6 gap-6">
+                    <div class="w-full md:w-1/2">
+                        <h3 id="typingTopTitle" class="text-lg md:text-xl font-bold text-indigo-800 mb-3 border-b-2 border-indigo-200 pb-1 flex items-center gap-2">
+                            <span>⌨️</span> <span>ENGLISH TYPING TOP-3</span>
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table id="typingTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                                <thead id="typingTopHead" class="bg-indigo-600 text-white">
+                                    <tr>
+                                        <th class="p-2 text-left">Rank</th>
+                                        <th class="p-2 text-left">Name</th>
+                                        <th class="p-2 text-left">Speed & Acc.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="typingTopBody" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 id="writtenTopTitle" class="text-lg md:text-xl font-bold text-purple-800 mb-3 border-b-2 border-purple-200 pb-1 flex items-center gap-2">
+                            <span>🇮🇳</span> <span>HINDI TYPING TOP-3</span>
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table id="writtenTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                                <thead id="writtenTopHead" class="bg-purple-700 text-white">
+                                    <tr>
+                                        <th class="p-2 text-left">Rank</th>
+                                        <th class="p-2 text-left">Name</th>
+                                        <th class="p-2 text-left">Speed & Acc.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="writtenTopBody" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Input Card -->
+        <div id="searchCard" class="card p-5 mb-8">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search by student name, batch time (e.g. 7:00 AM), rank..." class="search-input w-full p-4 pl-12 rounded-lg border-2 border-indigo-100 focus:border-indigo-500 text-base md:text-lg shadow-sm focus:outline-none">
+                <div class="absolute left-4 top-1/2 transform -translate-y-1/2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="flex justify-between items-center mt-3 px-1 text-sm text-gray-500 font-medium">
+                <span id="resultsCount">Loading students...</span>
+                <span class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full font-semibold">Live Filter</span>
+            </div>
+        </div>
+
+        <!-- Results Table Card -->
+        <div id="tableCard" class="card p-4 md:p-6 mb-12">
+            <div class="overflow-x-auto" id="tableWrapper">
+                <table id="resultsTable" class="responsive-table min-w-full text-left">
+                    <thead>
+                        <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                            <th class="p-3 whitespace-nowrap">Sl.No</th>
+                            <th class="p-3 whitespace-nowrap">Rank</th>
+                            <th class="p-3 whitespace-nowrap">Student's Name</th>
+                            <th class="p-3 whitespace-nowrap">Class Time</th>
+                            <th class="p-3 whitespace-nowrap">Eng Speed</th>
+                            <th class="p-3 whitespace-nowrap">Eng Acc.</th>
+                            <th class="p-3 whitespace-nowrap">Hin Speed</th>
+                            <th class="p-3 whitespace-nowrap">Hin Acc.</th>
                         </tr>
                     </thead>
-                    <tbody id="overallTopBody"></tbody>
+                    <tbody id="resultsBody" class="divide-y divide-gray-200"></tbody>
                 </table>
             </div>
-            <div id="typingWrittenSection" class="flex flex-col md:flex-row mt-6">
-                <div class="w-full md:w-1/2 mb-6 md:mb-0 md:pr-3">
-                    <h3 class="text-xl font-bold text-indigo-800 mb-2 border-b-2 border-indigo-200 pb-1">TYPING TOP-3 STUDENTS</h3>
-                    <div class="overflow-x-auto">
-                        <table id="typingTopTable" class="min-w-full bg-white rounded-lg overflow-hidden">
-                            <thead class="bg-indigo-600 text-white">
-                                <tr>
-                                    <th class="p-2 text-left">Rank</th>
-                                    <th class="p-2 text-left">Name</th>
-                                    <th class="p-2 text-left">Value</th>
-                                </tr>
-                            </thead>
-                            <tbody id="typingTopBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="w-full md:w-1/2 md:pl-3">
-                    <h3 class="text-xl font-bold text-indigo-800 mb-2 border-b-2 border-indigo-200 pb-1">WRITTEN TOP-3 STUDENTS</h3>
-                    <div class="overflow-x-auto">
-                        <table id="writtenTopTable" class="min-w-full bg-white rounded-lg overflow-hidden">
-                            <thead class="bg-indigo-600 text-white">
-                                <tr>
-                                    <th class="p-2 text-left">Rank</th>
-                                    <th class="p-2 text-left">Name</th>
-                                    <th class="p-2 text-left">Marks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="writtenTopBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
         </div>
-    </div>
-
-    <div class="card p-6 mb-8">
-        <div class="relative">
-            <input type="text" id="searchInput" placeholder="Search by student name..." class="search-input w-full p-4 rounded-lg border-0 focus:ring-2 focus:ring-indigo-500 text-lg shadow-md">
-            <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
-        </div>
-    </div>
-
-    <div class="card p-4">
-        <div class="overflow-x-auto" id="tableWrapper">
-            <table id="resultsTable" class="responsive-table min-w-full">
-                <thead>
-                    <tr class="bg-indigo-600 text-white">
-                        <th class="p-3 text-left">Sl.No</th>
-                        <th class="p-3 text-left">Rank</th>
-                        <th class="p-3 text-left">Student's Name</th>
-                        <th class="p-3 text-left">Class Time</th>
-                        <th class="p-3 text-left hidden md:table-cell" id="col4Header">S.T/T.M</th>
-                        <th class="p-3 text-left hidden md:table-cell" id="col5Header">Typing Spd</th>
-                        <th class="p-3 text-left hidden md:table-cell" id="col6Header">WPR%</th>
-                        <th class="p-3 text-left" id="col7Header">Type Marks</th>
-                        <th class="p-3 text-left" id="col8Header">Written</th>
-                        <th class="p-3 text-left" id="col9Header">Total</th>
-                    </tr>
-                </thead>
-                <tbody id="resultsBody" class="divide-y divide-gray-200"></tbody>
-            </table>
-        </div>
-    </div>
     </div>
 </div>
 
 <script>
     let currentData = [];
 
+    function renderRank(rank) {
+        if (!rank && rank !== 0) return '-';
+        if (rank === 1) return '<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-amber-950 shadow-sm">🥇 1</span>';
+        if (rank === 2) return '<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-300 text-slate-800 shadow-sm">🥈 2</span>';
+        if (rank === 3) return '<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white shadow-sm">🥉 3</span>';
+        return `<span class="font-bold text-gray-700">${rank}</span>`;
+    }
+
+    function getTestType(data) {
+        if (!data || data.length === 0) return 'empty';
+        if (data[0].eng_speed !== undefined) return 'typing';
+        if (data[0].obtained_marks !== undefined) return 'written';
+        return 'combined';
+    }
+
+    function renderTableHead(testType) {
+        const thead = document.querySelector('#resultsTable thead');
+        if (testType === 'typing') {
+            thead.innerHTML = `
+                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                    <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Batch Time</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Eng Speed</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Eng Acc.</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Hin Speed</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Hin Acc.</th>
+                </tr>
+            `;
+        } else if (testType === 'written') {
+            thead.innerHTML = `
+                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                    <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Batch Time</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Total Marks</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Obtained</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Percentage</th>
+                </tr>
+            `;
+        } else { // combined (August)
+            thead.innerHTML = `
+                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                    <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Class Time</th>
+                    <th class="p-3 whitespace-nowrap hidden md:table-cell font-semibold">S.T/T.M</th>
+                    <th class="p-3 whitespace-nowrap hidden md:table-cell font-semibold">Typing Spd</th>
+                    <th class="p-3 whitespace-nowrap hidden md:table-cell font-semibold">WPR%</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Type Marks</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Written</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Total</th>
+                </tr>
+            `;
+        }
+    }
+
     function populateTable(data) {
         const tbody = document.getElementById('resultsBody');
         tbody.innerHTML = '';
 
-        // Update headers based on data type
-        const isDecemberData = data.length > 0 && data[0].total_marks && data[0].obtained_marks;
-        
-        // Add December class for mobile styling
-        const table = document.getElementById('resultsTable');
-        const tableWrapper = document.getElementById('tableWrapper');
-        
-        if (isDecemberData) {
-            table.classList.add('december-table');
-            // Force horizontal scroll on mobile for December
-            tableWrapper.style.overflowX = 'scroll';
-            tableWrapper.style.webkitOverflowScrolling = 'touch';
-            
-            document.getElementById('col4Header').textContent = 'Total Marks';
-            document.getElementById('col5Header').textContent = 'Obtained';
-            document.getElementById('col6Header').textContent = 'Percentage';
-            // Show only first 6 columns for December
-            document.getElementById('col4Header').style.display = 'table-cell';
-            document.getElementById('col5Header').style.display = 'table-cell';
-            document.getElementById('col6Header').style.display = 'table-cell';
-            document.getElementById('col7Header').style.display = 'none';
-            document.getElementById('col8Header').style.display = 'none';
-            document.getElementById('col9Header').style.display = 'none';
-        } else {
-            table.classList.remove('december-table');
-            tableWrapper.style.overflowX = 'auto';
-            
-            document.getElementById('col4Header').textContent = 'S.T/T.M';
-            document.getElementById('col5Header').textContent = 'Typing Spd';
-            document.getElementById('col6Header').textContent = 'WPR%';
-            document.getElementById('col4Header').classList.add('hidden', 'md:table-cell');
-            document.getElementById('col5Header').classList.add('hidden', 'md:table-cell');
-            document.getElementById('col6Header').classList.add('hidden', 'md:table-cell');
-            document.getElementById('col7Header').style.display = 'table-cell';
-            document.getElementById('col8Header').style.display = 'table-cell';
-            document.getElementById('col9Header').style.display = 'table-cell';
+        const resultsCount = document.getElementById('resultsCount');
+        if (resultsCount) {
+            resultsCount.textContent = `Showing ${data.length} student${data.length === 1 ? '' : 's'}`;
         }
+
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-gray-500 font-medium">No results found matching your search.</td></tr>`;
+            return;
+        }
+
+        const testType = getTestType(currentData.length > 0 ? currentData : data);
+        renderTableHead(testType);
 
         data.forEach(student => {
             const row = document.createElement('tr');
-            row.className = `table-row fade-in ${student.rank <= 3 ? 'rank-' + student.rank : ''} ${student.rank <= 10 ? 'top-student' : ''}`;
+            row.className = `table-row fade-in ${student.rank <= 3 ? 'rank-' + student.rank : ''} ${student.rank <= 10 && student.rank > 3 ? 'top-student' : ''}`;
 
-            if (isDecemberData) {
+            if (testType === 'typing') {
                 row.innerHTML = `
-                    <td class="p-3 text-gray-500">${student.sl_no || '-'}</td>
-                    <td class="p-3 font-medium">${student.rank || '-'}</td>
-                    <td class="p-3">${student.highlightedName || student.name}</td>
-                    <td class="p-3">${student.class_time}</td>
-                    <td class="p-3">${student.total_marks}</td>
-                    <td class="p-3">${student.obtained_marks}</td>
-                    <td class="p-3">${student.percentage}</td>
+                    <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
+                    <td class="p-3">${renderRank(student.rank)}</td>
+                    <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
+                    <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
+                    <td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${student.eng_speed} <span class="text-xs font-normal text-gray-500">WPM</span></td>
+                    <td class="p-3 font-semibold text-emerald-600">${student.eng_accuracy || '-'}</td>
+                    <td class="p-3 font-bold ${student.hin_speed ? 'text-purple-700' : 'text-gray-400'} whitespace-nowrap">${student.hin_speed ? student.hin_speed + ' <span class="text-xs font-normal text-gray-500">WPM</span>' : '-'}</td>
+                    <td class="p-3 font-semibold ${student.hin_accuracy ? 'text-emerald-600' : 'text-gray-400'}">${student.hin_accuracy || '-'}</td>
                 `;
-            } else {
+            } else if (testType === 'written') {
                 row.innerHTML = `
-                    <td class="p-3 text-gray-500">${student.sl_no || '-'}</td>
-                    <td class="p-3 font-medium">${student.rank || '-'}</td>
-                    <td class="p-3">${student.highlightedName || student.name}</td>
-                    <td class="p-3">${student.class_time}</td>
-                    <td class="p-3 hidden md:table-cell">${student.st_tm || 'S.T'}</td>
-                    <td class="p-3 hidden md:table-cell">${student.typing_speed || '-'}</td>
-                    <td class="p-3 hidden md:table-cell">${student.wpr_percent || '-'}</td>
+                    <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
+                    <td class="p-3">${renderRank(student.rank)}</td>
+                    <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
+                    <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
+                    <td class="p-3 text-gray-600">${student.total_marks}</td>
+                    <td class="p-3 font-bold text-indigo-700">${student.obtained_marks}</td>
+                    <td class="p-3 font-semibold text-emerald-600">${student.percentage}</td>
+                `;
+            } else { // combined
+                row.innerHTML = `
+                    <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
+                    <td class="p-3">${renderRank(student.rank)}</td>
+                    <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
+                    <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
+                    <td class="p-3 hidden md:table-cell text-gray-600">${student.st_tm || 'S.T'}</td>
+                    <td class="p-3 hidden md:table-cell font-bold text-indigo-700">${student.typing_speed || '-'}</td>
+                    <td class="p-3 hidden md:table-cell font-semibold text-emerald-600">${student.wpr_percent || '-'}</td>
                     <td class="p-3">${student.typing_marks}</td>
                     <td class="p-3">${student.written_marks}</td>
-                    <td class="p-3 font-semibold">${student.total_marks}</td>
+                    <td class="p-3 font-bold text-indigo-700">${student.total_marks}</td>
                 `;
             }
             tbody.appendChild(row);
@@ -307,68 +379,226 @@
     }
 
     function populateTopTables(data) {
-        // Check if it's December data
-        const isDecemberData = data.length > 0 && data[0].total_marks && data[0].obtained_marks;
-        
-        // Show/hide Written Test header for December
-        const writtenTestHeader = document.getElementById('writtenTestHeader');
-        if (isDecemberData) {
-            writtenTestHeader.style.display = 'block';
-        } else {
-            writtenTestHeader.style.display = 'none';
-        }
-        
-        // Hide entire top students card for December
+        const testType = getTestType(data);
         const topStudentsCard = document.getElementById('topStudentsCard');
-        if (isDecemberData) {
-            topStudentsCard.style.display = 'none';
-        } else {
+        const writtenTestHeader = document.getElementById('writtenTestHeader');
+        const headerTitle = document.getElementById('testTypeBannerTitle');
+
+        if (testType === 'typing') {
+            writtenTestHeader.style.display = 'block';
+            if (headerTitle) {
+                headerTitle.innerHTML = '⌨️ TYPING TEST RESULT - 15/10/2026';
+            }
             topStudentsCard.style.display = 'block';
-            
-            // Overall Top-10
+
+            // Overall Top Students
+            const topOverallTitle = document.getElementById('topOverallTitle');
+            if (topOverallTitle) topOverallTitle.textContent = '🏆 OVERALL TOP STUDENTS (RANKS 1 - 10)';
+
+            const overallTopHead = document.getElementById('overallTopHead');
+            if (overallTopHead) {
+                overallTopHead.innerHTML = `
+                    <tr>
+                        <th class="p-2.5 text-left">Rank</th>
+                        <th class="p-2.5 text-left">Name</th>
+                        <th class="p-2.5 text-left">Eng Speed</th>
+                        <th class="p-2.5 text-left">Accuracy</th>
+                    </tr>
+                `;
+            }
+
+            const overallTopBody = document.getElementById('overallTopBody');
+            overallTopBody.innerHTML = '';
+            const topRankStudents = data.filter(s => s.rank && s.rank <= 10);
+            topRankStudents.forEach(student => {
+                const row = document.createElement('tr');
+                row.className = `${student.rank <= 3 ? 'rank-' + student.rank : 'top-student'}`;
+                row.innerHTML = `
+                    <td class="p-2.5">${renderRank(student.rank)}</td>
+                    <td class="p-2.5 text-sm font-semibold">${student.name}</td>
+                    <td class="p-2.5 font-bold text-indigo-900">${student.eng_speed} WPM</td>
+                    <td class="p-2.5 text-sm font-semibold text-emerald-700">${student.eng_accuracy}</td>
+                `;
+                overallTopBody.appendChild(row);
+            });
+
+            // Typing & Written (Hindi) section
+            const typingWrittenSection = document.getElementById('typingWrittenSection');
+            typingWrittenSection.style.display = 'flex';
+
+            // Top English Typing
+            const typingTopTitle = document.getElementById('typingTopTitle');
+            if (typingTopTitle) {
+                typingTopTitle.innerHTML = '<span>⌨️</span> <span>ENGLISH TYPING TOP-3</span>';
+            }
+            const typingTopHead = document.getElementById('typingTopHead');
+            if (typingTopHead) {
+                typingTopHead.innerHTML = `
+                    <tr>
+                        <th class="p-2 text-left">Rank</th>
+                        <th class="p-2 text-left">Name</th>
+                        <th class="p-2 text-left">Speed & Acc.</th>
+                    </tr>
+                `;
+            }
+            const typingTopBody = document.getElementById('typingTopBody');
+            typingTopBody.innerHTML = '';
+            const top3English = data.filter(s => s.rank && s.rank <= 3);
+            top3English.forEach(student => {
+                const row = document.createElement('tr');
+                row.className = `rank-${student.rank}`;
+                row.innerHTML = `
+                    <td class="p-2">${renderRank(student.rank)}</td>
+                    <td class="p-2 text-sm font-semibold">${student.name}</td>
+                    <td class="p-2 font-bold text-indigo-900">${student.eng_speed} WPM <span class="text-xs font-normal text-gray-600">(${student.eng_accuracy})</span></td>
+                `;
+                typingTopBody.appendChild(row);
+            });
+
+            // Top Hindi Typing
+            const writtenTopTitle = document.getElementById('writtenTopTitle');
+            if (writtenTopTitle) {
+                writtenTopTitle.innerHTML = '<span>🇮🇳</span> <span>HINDI TYPING TOP-3</span>';
+            }
+            const writtenTopHead = document.getElementById('writtenTopHead');
+            if (writtenTopHead) {
+                writtenTopHead.innerHTML = `
+                    <tr>
+                        <th class="p-2 text-left">Rank</th>
+                        <th class="p-2 text-left">Name</th>
+                        <th class="p-2 text-left">Speed & Acc.</th>
+                    </tr>
+                `;
+            }
+            const writtenTopBody = document.getElementById('writtenTopBody');
+            writtenTopBody.innerHTML = '';
+            const hindiStudents = data.filter(s => s.hin_speed && parseInt(s.hin_speed) > 0)
+                                      .sort((a, b) => (parseInt(b.hin_speed) || 0) - (parseInt(a.hin_speed) || 0));
+            const top3Hindi = hindiStudents.slice(0, 3);
+            top3Hindi.forEach((student, idx) => {
+                const row = document.createElement('tr');
+                row.className = `rank-${idx + 1}`;
+                row.innerHTML = `
+                    <td class="p-2">${renderRank(idx + 1)}</td>
+                    <td class="p-2 text-sm font-semibold">${student.name}</td>
+                    <td class="p-2 font-bold text-purple-900">${student.hin_speed} WPM <span class="text-xs font-normal text-gray-600">(${student.hin_accuracy})</span></td>
+                `;
+                writtenTopBody.appendChild(row);
+            });
+
+        } else if (testType === 'written') {
+            writtenTestHeader.style.display = 'block';
+            if (headerTitle) {
+                headerTitle.innerHTML = '📝 Written Test Result';
+            }
+            topStudentsCard.style.display = 'none';
+
+        } else if (testType === 'combined') {
+            writtenTestHeader.style.display = 'block';
+            if (headerTitle) {
+                headerTitle.innerHTML = '🎯 Typing & Written Combined Test Result';
+            }
+            topStudentsCard.style.display = 'block';
+
+            const topOverallTitle = document.getElementById('topOverallTitle');
+            if (topOverallTitle) topOverallTitle.textContent = '🏆 OVERALL TOP-10 STUDENTS';
+
+            const overallTopHead = document.getElementById('overallTopHead');
+            if (overallTopHead) {
+                overallTopHead.innerHTML = `
+                    <tr>
+                        <th class="p-2.5 text-left">Rank</th>
+                        <th class="p-2.5 text-left">Name</th>
+                        <th class="p-2.5 text-left">Total</th>
+                    </tr>
+                `;
+            }
+
             const overallTopBody = document.getElementById('overallTopBody');
             overallTopBody.innerHTML = '';
             data.slice(0, 10).forEach(student => {
                 const row = document.createElement('tr');
                 row.className = `${student.rank <= 3 ? 'rank-' + student.rank : 'top-student'}`;
                 const displayValue = student.percentage || student.total_marks;
-                row.innerHTML = `<td class="p-2">${student.rank}</td><td class="p-2 text-sm">${student.name}</td><td class="p-2">${displayValue}</td>`;
+                row.innerHTML = `<td class="p-2.5">${renderRank(student.rank)}</td><td class="p-2.5 text-sm font-semibold">${student.name}</td><td class="p-2.5 font-bold text-indigo-900">${displayValue}</td>`;
                 overallTopBody.appendChild(row);
             });
 
-            // Typing Top-3
+            const typingWrittenSection = document.getElementById('typingWrittenSection');
+            typingWrittenSection.style.display = 'flex';
+
+            const typingTopTitle = document.getElementById('typingTopTitle');
+            if (typingTopTitle) {
+                typingTopTitle.innerHTML = '<span>⌨️</span> <span>TYPING TOP-3 STUDENTS</span>';
+            }
+            const typingTopHead = document.getElementById('typingTopHead');
+            if (typingTopHead) {
+                typingTopHead.innerHTML = `
+                    <tr>
+                        <th class="p-2 text-left">Rank</th>
+                        <th class="p-2 text-left">Name</th>
+                        <th class="p-2 text-left">Value</th>
+                    </tr>
+                `;
+            }
             const typingTopBody = document.getElementById('typingTopBody');
             typingTopBody.innerHTML = '';
             const topTyping = [...data].sort((a, b) => (parseInt(b.typing_speed) || 0) - (parseInt(a.typing_speed) || 0)).slice(0, 3);
             topTyping.forEach((student, index) => {
                 const row = document.createElement('tr');
                 row.className = `rank-${index + 1}`;
-                row.innerHTML = `<td class="p-2">${index + 1}</td><td class="p-2 text-sm">${student.name}</td><td class="p-2">${student.typing_speed || student.wpr_percent}</td>`;
+                row.innerHTML = `<td class="p-2">${renderRank(index + 1)}</td><td class="p-2 text-sm font-semibold">${student.name}</td><td class="p-2 font-bold text-indigo-900">${student.typing_speed || student.wpr_percent}</td>`;
                 typingTopBody.appendChild(row);
             });
 
-            // Written Top-3
+            const writtenTopTitle = document.getElementById('writtenTopTitle');
+            if (writtenTopTitle) {
+                writtenTopTitle.innerHTML = '<span>📝</span> <span>WRITTEN TOP-3 STUDENTS</span>';
+            }
+            const writtenTopHead = document.getElementById('writtenTopHead');
+            if (writtenTopHead) {
+                writtenTopHead.innerHTML = `
+                    <tr>
+                        <th class="p-2 text-left">Rank</th>
+                        <th class="p-2 text-left">Name</th>
+                        <th class="p-2 text-left">Marks</th>
+                    </tr>
+                `;
+            }
             const writtenTopBody = document.getElementById('writtenTopBody');
             writtenTopBody.innerHTML = '';
             const topWritten = [...data].sort((a, b) => (parseInt(b.written_marks) || 0) - (parseInt(a.written_marks) || 0)).slice(0, 3);
             topWritten.forEach((student, index) => {
                 const row = document.createElement('tr');
                 row.className = `rank-${index + 1}`;
-                row.innerHTML = `<td class="p-2">${index + 1}</td><td class="p-2 text-sm">${student.name}</td><td class="p-2">${student.written_marks}</td>`;
+                row.innerHTML = `<td class="p-2">${renderRank(index + 1)}</td><td class="p-2 text-sm font-semibold">${student.name}</td><td class="p-2 font-bold text-purple-900">${student.written_marks}</td>`;
                 writtenTopBody.appendChild(row);
             });
         }
     }
 
+    function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function filterTable() {
-        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-        const filteredData = currentData.filter(student =>
-            student.name.toLowerCase().includes(searchTerm) ||
-            student.class_time.toLowerCase().includes(searchTerm) ||
-            student.rank.toString().includes(searchTerm)
-        ).map(student => ({
+        const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (!searchTerm) {
+            populateTable(currentData);
+            return;
+        }
+
+        const filteredData = currentData.filter(student => {
+            const nameMatch = student.name && student.name.toLowerCase().includes(searchTerm);
+            const timeMatch = student.class_time && student.class_time.toLowerCase().includes(searchTerm);
+            const rankMatch = student.rank && student.rank.toString() === searchTerm;
+            const engSpeedMatch = student.eng_speed && student.eng_speed.toString() === searchTerm;
+            const hinSpeedMatch = student.hin_speed && student.hin_speed.toString() === searchTerm;
+            const marksMatch = student.obtained_marks && student.obtained_marks.toString() === searchTerm;
+            return nameMatch || timeMatch || rankMatch || engSpeedMatch || hinSpeedMatch || marksMatch;
+        }).map(student => ({
             ...student,
-            highlightedName: searchTerm ? student.name.replace(new RegExp(`(${searchTerm})`, 'gi'), '<span class="highlight">$1</span>') : student.name
+            highlightedName: student.name ? student.name.replace(new RegExp(`(${escapeRegExp(searchTerm)})`, 'gi'), '<span class="highlight">$1</span>') : student.name
         }));
 
         populateTable(filteredData);
@@ -376,14 +606,25 @@
 
     async function loadResults(month) {
         const fileMap = {
-            'july': './result_july.json',
-            'august': './result_august.json',
-            'december': './result_december.json',
-            'april': './result_april.json',
+            'october': './result_october.json',
+            'september': './result_september.json',
             'june': './result_june.json',
-            'september': './result_september.json'
+            'april': './result_april.json',
+            'december': './result_december.json',
+            'august': './result_august.json',
+            'july': './result_july.json'
         };
-        
+
+        const monthNames = { 
+            'october': 'October 2026 - Typing Test Result',
+            'september': 'September 2026 - Written Test', 
+            'june': 'June 2026 - Written Test', 
+            'april': 'April 2026 - Written Test', 
+            'december': 'December 2025 - Written Test', 
+            'august': 'August 2025 - Combined Test',
+            'july': 'July 2025' 
+        };
+
         const pdfMap = {
             'december': './test-result-dec.pdf'
         };
@@ -393,43 +634,67 @@
             try {
                 const pdfResponse = await fetch(pdfMap[month]);
                 if (pdfResponse.ok) {
-                    // Show PDF
                     document.getElementById('pdfContainer').style.display = 'block';
                     document.getElementById('tableContainer').style.display = 'none';
                     document.getElementById('pdfViewer').src = pdfMap[month];
-                    
-                    const monthNames = { 'july': 'July 2025', 'august': 'August 2025', 'december': 'December 2025', 'april': 'April 2026', 'june': 'June 2026', 'september': 'September 2026' };
-                    document.getElementById('resultTitle').textContent = `Test Results (${monthNames[month]})`;
+                    document.getElementById('resultTitle').textContent = monthNames[month] || month;
                     return;
                 }
             } catch (error) {
                 console.log('PDF not found, loading JSON data');
             }
         }
-        
-        // Show table and hide PDF
+
+        // Show table container and hide PDF
         document.getElementById('pdfContainer').style.display = 'none';
         document.getElementById('tableContainer').style.display = 'block';
+        document.getElementById('resultTitle').textContent = monthNames[month] || month;
 
-        const monthNames = { 'july': 'July 2025', 'august': 'August 2025', 'december': 'December 2025', 'april': 'April 2026', 'june': 'June 2026', 'september': 'September 2026' };
-        document.getElementById('resultTitle').textContent = `Test Results (${monthNames[month] || month})`;
+        // Clean up previous coming soon message if present
+        const prev = document.getElementById('comingSoonMsg');
+        if (prev) prev.remove();
 
         try {
-            const response = await fetch(fileMap[month]);
-            if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            const url = fileMap[month];
+            if (!url) throw new Error('not found');
+
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('not found');
+
             currentData = await response.json();
-            
+
+            // Ensure cards are visible
+            document.getElementById('searchCard').style.display = 'block';
+            document.getElementById('tableCard').style.display = 'block';
+
             populateTable(currentData);
             populateTopTables(currentData);
             document.getElementById('searchInput').value = '';
         } catch (error) {
-            console.error('Error:', error);
-            document.getElementById('resultsBody').innerHTML = `<tr><td colspan="9" class="p-8 text-center text-red-500 font-bold">Error loading ${month} data. Ensure ${fileMap[month]} exists in the directory.</td></tr>`;
+            currentData = [];
+            document.getElementById('topStudentsCard').style.display = 'none';
+            document.getElementById('writtenTestHeader').style.display = 'none';
+            document.getElementById('resultsBody').innerHTML = '';
+            document.getElementById('searchCard').style.display = 'none';
+            document.getElementById('tableCard').style.display = 'none';
+
+            // Show coming soon message
+            const existing = document.getElementById('comingSoonMsg');
+            if (existing) existing.remove();
+            const msg = document.createElement('div');
+            msg.id = 'comingSoonMsg';
+            msg.className = 'card p-10 text-center fade-in mb-8';
+            msg.innerHTML = `
+                <div class="text-5xl mb-4">🕐</div>
+                <h3 class="text-2xl font-bold text-indigo-700 mb-2">Result Coming Soon</h3>
+                <p class="text-gray-500">${monthNames[month] || month} results are not available yet, please contact your institute!</p>
+            `;
+            document.getElementById('tableContainer').appendChild(msg);
         }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        loadResults('september'); // Default to September
+        loadResults('october'); // Default to latest test: October 2026
         document.getElementById('monthSelect').addEventListener('change', (e) => loadResults(e.target.value));
         document.getElementById('searchInput').addEventListener('input', filterTable);
     });
