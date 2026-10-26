@@ -167,10 +167,12 @@
                     <table id="overallTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                         <thead id="overallTopHead" class="bg-indigo-600 text-white">
                             <tr>
-                                <th class="p-2.5 text-left">Rank</th>
-                                <th class="p-2.5 text-left">Name</th>
-                                <th class="p-2.5 text-left">Eng Speed</th>
-                                <th class="p-2.5 text-left">Accuracy</th>
+                                <th class="p-2.5 text-left whitespace-nowrap">Rank</th>
+                                <th class="p-2.5 text-left whitespace-nowrap">Name</th>
+                                <th class="p-2.5 text-left whitespace-nowrap">Eng Speed</th>
+                                <th class="p-2.5 text-left whitespace-nowrap">Eng Acc.</th>
+                                <th class="p-2.5 text-left whitespace-nowrap">Hin Speed</th>
+                                <th class="p-2.5 text-left whitespace-nowrap">Hin Acc.</th>
                             </tr>
                         </thead>
                         <tbody id="overallTopBody" class="divide-y divide-gray-100"></tbody>
@@ -399,10 +401,12 @@
             if (overallTopHead) {
                 overallTopHead.innerHTML = `
                     <tr>
-                        <th class="p-2.5 text-left">Rank</th>
-                        <th class="p-2.5 text-left">Name</th>
-                        <th class="p-2.5 text-left">Eng Speed</th>
-                        <th class="p-2.5 text-left">Accuracy</th>
+                        <th class="p-2.5 text-left whitespace-nowrap">Rank</th>
+                        <th class="p-2.5 text-left whitespace-nowrap">Name</th>
+                        <th class="p-2.5 text-left whitespace-nowrap">Eng Speed</th>
+                        <th class="p-2.5 text-left whitespace-nowrap">Eng Acc.</th>
+                        <th class="p-2.5 text-left whitespace-nowrap">Hin Speed</th>
+                        <th class="p-2.5 text-left whitespace-nowrap">Hin Acc.</th>
                     </tr>
                 `;
             }
@@ -415,9 +419,11 @@
                 row.className = `${student.rank <= 3 ? 'rank-' + student.rank : 'top-student'}`;
                 row.innerHTML = `
                     <td class="p-2.5">${renderRank(student.rank)}</td>
-                    <td class="p-2.5 text-sm font-semibold">${student.name}</td>
-                    <td class="p-2.5 font-bold text-indigo-900">${student.eng_speed} WPM</td>
-                    <td class="p-2.5 text-sm font-semibold text-emerald-700">${student.eng_accuracy}</td>
+                    <td class="p-2.5 text-sm font-semibold text-gray-900">${student.name}</td>
+                    <td class="p-2.5 font-bold text-indigo-900 whitespace-nowrap">${student.eng_speed} <span class="text-xs font-normal text-gray-600">WPM</span></td>
+                    <td class="p-2.5 text-sm font-semibold text-emerald-700">${student.eng_accuracy || '-'}</td>
+                    <td class="p-2.5 font-bold ${student.hin_speed ? 'text-purple-900' : 'text-gray-400'} whitespace-nowrap">${student.hin_speed ? student.hin_speed + ' <span class="text-xs font-normal text-gray-600">WPM</span>' : '-'}</td>
+                    <td class="p-2.5 text-sm font-semibold ${student.hin_accuracy ? 'text-emerald-700' : 'text-gray-400'}">${student.hin_accuracy || '-'}</td>
                 `;
                 overallTopBody.appendChild(row);
             });
