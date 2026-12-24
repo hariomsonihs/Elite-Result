@@ -119,7 +119,7 @@
     <!-- Header -->
     <div class="text-center mb-8 animate__animated animate__fadeIn">
         <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2 tracking-wide drop-shadow-md">Elite Computer Classes</h1>
-        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">October 2026 - Typing Test Result</h2>
+        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">December 2026 - Combined Test</h2>
     </div>
 
     <!-- Month Selection Card -->
@@ -127,7 +127,8 @@
         <div class="relative">
             <label for="monthSelect" class="block text-sm font-semibold text-indigo-900 mb-2">Select Examination Month & Type:</label>
             <select id="monthSelect" class="month-select w-full p-4 rounded-lg border-2 border-indigo-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-400 text-lg shadow-sm cursor-pointer font-medium text-indigo-900 bg-white">
-                <option value="october" selected>October 2026 (Typing Test Result)</option>
+                <option value="december2026" selected>December 2026 (Combined Test)</option>
+                <option value="october">October 2026 (Typing Test Result)</option>
                 <option value="september">September 2026 (Written Test)</option>
                 <option value="june">June 2026 (Written Test)</option>
                 <option value="april">April 2026 (Written Test)</option>
@@ -309,9 +310,9 @@
                     <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Class Time</th>
-                    <th class="p-3 whitespace-nowrap hidden md:table-cell font-semibold">S.T/T.M</th>
-                    <th class="p-3 whitespace-nowrap hidden md:table-cell font-semibold">Typing Spd</th>
-                    <th class="p-3 whitespace-nowrap hidden md:table-cell font-semibold">WPR%</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">S.T/T.M</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">Typing Spd</th>
+                    <th class="p-3 whitespace-nowrap font-semibold">WPR%</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Type Marks</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Written</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Total</th>
@@ -368,9 +369,9 @@
                     <td class="p-3">${renderRank(student.rank)}</td>
                     <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
                     <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
-                    <td class="p-3 hidden md:table-cell text-gray-600">${student.st_tm || 'S.T'}</td>
-                    <td class="p-3 hidden md:table-cell font-bold text-indigo-700">${student.typing_speed || '-'}</td>
-                    <td class="p-3 hidden md:table-cell font-semibold text-emerald-600">${student.wpr_percent || '-'}</td>
+                    <td class="p-3 text-gray-600">${student.st_tm || 'S.T'}</td>
+                    <td class="p-3 font-bold text-indigo-700">${student.typing_speed || '-'}</td>
+                    <td class="p-3 font-semibold text-emerald-600">${student.wpr_percent || '-'}</td>
                     <td class="p-3">${student.typing_marks}</td>
                     <td class="p-3">${student.written_marks}</td>
                     <td class="p-3 font-bold text-indigo-700">${student.total_marks}</td>
@@ -601,7 +602,9 @@
             const engSpeedMatch = student.eng_speed && student.eng_speed.toString() === searchTerm;
             const hinSpeedMatch = student.hin_speed && student.hin_speed.toString() === searchTerm;
             const marksMatch = student.obtained_marks && student.obtained_marks.toString() === searchTerm;
-            return nameMatch || timeMatch || rankMatch || engSpeedMatch || hinSpeedMatch || marksMatch;
+            const typingSpeedMatch = student.typing_speed && student.typing_speed.toString() === searchTerm;
+            const totalMarksMatch = student.total_marks && student.total_marks.toString() === searchTerm;
+            return nameMatch || timeMatch || rankMatch || engSpeedMatch || hinSpeedMatch || marksMatch || typingSpeedMatch || totalMarksMatch;
         }).map(student => ({
             ...student,
             highlightedName: student.name ? student.name.replace(new RegExp(`(${escapeRegExp(searchTerm)})`, 'gi'), '<span class="highlight">$1</span>') : student.name
@@ -612,6 +615,7 @@
 
     async function loadResults(month) {
         const fileMap = {
+            'december2026': './result_december_2026.json',
             'october': './result_october.json',
             'september': './result_september.json',
             'june': './result_june.json',
@@ -622,6 +626,7 @@
         };
 
         const monthNames = { 
+            'december2026': 'December 2026 - Combined Test',
             'october': 'October 2026 - Typing Test Result',
             'september': 'September 2026 - Written Test', 
             'june': 'June 2026 - Written Test', 
@@ -700,7 +705,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        loadResults('october'); // Default to latest test: October 2026
+        loadResults('december2026'); // Default to latest test: December 2026
         document.getElementById('monthSelect').addEventListener('change', (e) => loadResults(e.target.value));
         document.getElementById('searchInput').addEventListener('input', filterTable);
     });
