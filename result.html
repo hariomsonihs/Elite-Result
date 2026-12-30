@@ -408,6 +408,56 @@
     </div>
 </div>
 
+<!-- Score Card Modal (for In-App WebView Redirect / Auto-Download Fallback) -->
+<div id="scoreCardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-indigo-100 fade-in">
+        <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 px-5 py-4 text-white flex items-center justify-between">
+            <div>
+                <div class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Official Score Card PDF</div>
+                <h3 id="modalStudentName" class="text-lg font-bold truncate">Student Name</h3>
+            </div>
+            <button type="button" onclick="closeScoreCardModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer" title="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="p-5 space-y-4">
+            <div class="bg-indigo-50/80 border border-indigo-100 rounded-xl p-3.5 text-sm space-y-1">
+                <div class="flex justify-between gap-2"><span class="text-gray-500 font-medium">Exam:</span><span id="modalExamName" class="font-semibold text-indigo-950 text-right"></span></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-500 font-medium">Rank &amp; Score:</span><span id="modalScoreInfo" class="font-bold text-indigo-700 text-right"></span></div>
+            </div>
+            <p id="modalHelperMsg" class="text-xs text-gray-600 leading-relaxed">
+                App ke andar direct file download block ho sakta hai. Niche diye button se Chrome / browser me open karke apna Score Card PDF download karein:
+            </p>
+            <div class="space-y-2.5">
+                <a id="modalOpenBrowserBtn" href="#" target="_blank" rel="noopener external"
+                   class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 shadow-md transition-all cursor-pointer">
+                    <span>🌐 Open Website &amp; Download PDF</span>
+                </a>
+                <a id="modalChromeIntentBtn" href="#"
+                   class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-indigo-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-sm transition-all cursor-pointer">
+                    <span>🚀 Open Directly in Chrome</span>
+                </a>
+                <button type="button" id="modalSharePdfBtn"
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all cursor-pointer">
+                    <span>📤 Share / Save PDF File</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="modalCopyLinkBtn"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-semibold text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer">
+                        <span>📋 Copy Link</span>
+                    </button>
+                    <button type="button" id="modalDirectSaveBtn"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-semibold text-xs text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors cursor-pointer">
+                        <span>⬇️ Direct Save</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Footer Credit -->
 <footer class="w-full max-w-6xl mx-auto mt-2 mb-4 relative z-10">
     <a href="https://www.instagram.com/hariomsonihs/" target="_blank" rel="noopener noreferrer"
@@ -437,6 +487,130 @@
     let currentData = [];
     let currentMonthKey = 'sst2026';
     const logoCache = {};
+    const PUBLIC_PORTAL_URL = 'https://elite-result.vercel.app/';
+
+    function isInAppWebView() {
+        const ua = navigator.userAgent || '';
+        const isAndroidWV = /Android/i.test(ua) && (/\bwv\b/i.test(ua) || /Version\/\d+\.\d+/i.test(ua));
+        const isIOSWV = /(iPhone|iPad|iPod)/i.test(ua) && !/Safari/i.test(ua);
+        const isCustomBridge = Boolean(window.ReactNativeWebView || window.FlutterInAppWebView || window.Android || (window.webkit && window.webkit.messageHandlers));
+        return isAndroidWV || isIOSWV || isCustomBridge;
+    }
+
+    function getScoreCardShareUrl(monthKey, student, studentIdx) {
+        const base = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+            ? `${window.location.origin}${window.location.pathname}`
+            : PUBLIC_PORTAL_URL;
+        const url = new URL(base);
+        url.searchParams.set('month', monthKey);
+        if (student && student.sl_no !== undefined && student.sl_no !== null) {
+            url.searchParams.set('sl', String(student.sl_no));
+        }
+        url.searchParams.set('idx', String(studentIdx));
+        url.searchParams.set('autodownload', '1');
+        return url.toString();
+    }
+
+    function copyTextFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            });
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Promise.resolve();
+    }
+
+    function closeScoreCardModal() {
+        const modal = document.getElementById('scoreCardModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function openScoreCardModal({ student, meta, scoreSummary, directUrl, doc, fileName, isRedirectMode }) {
+        const modal = document.getElementById('scoreCardModal');
+        if (!modal) return;
+
+        document.getElementById('modalStudentName').textContent = student.name || 'Student';
+        document.getElementById('modalExamName').textContent = `${meta.testName} (${meta.testDate})`;
+        document.getElementById('modalScoreInfo').textContent = `Rank #${student.rank ?? '-'} • ${scoreSummary}`;
+        document.getElementById('modalHelperMsg').textContent = isRedirectMode
+            ? 'Agar automatic PDF download start na hua ho, to niche Direct Save par tap karein:'
+            : 'App ke andar direct PDF download block ho sakta hai. Chrome / browser me open karke ya Share karke apna Score Card PDF save karein:';
+
+        const openBtn = document.getElementById('modalOpenBrowserBtn');
+        const chromeIntentBtn = document.getElementById('modalChromeIntentBtn');
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        const cleanUrl = directUrl.replace(/^https?:\/\//i, '');
+        const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(directUrl)};end;`;
+
+        openBtn.href = directUrl;
+        chromeIntentBtn.href = intentUrl;
+        chromeIntentBtn.classList.toggle('hidden', !isAndroid || isRedirectMode);
+
+        const shareBtn = document.getElementById('modalSharePdfBtn');
+        shareBtn.onclick = async () => {
+            try {
+                const pdfBlob = doc.output('blob');
+                const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    await navigator.share({
+                        files: [pdfFile],
+                        title: `${student.name} - Score Card`,
+                        text: `${meta.institute} - ${meta.testName} Score Card`
+                    });
+                    return;
+                }
+                if (navigator.share) {
+                    await navigator.share({
+                        title: `${student.name} - Score Card`,
+                        text: `Download ${student.name}'s Score Card PDF:`,
+                        url: directUrl
+                    });
+                    return;
+                }
+                showToast('Share option is not supported on this device. Use Copy Link.', true);
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    showToast('Could not open share sheet. Try Copy Link or Open Website.', true);
+                }
+            }
+        };
+
+        const copyBtn = document.getElementById('modalCopyLinkBtn');
+        copyBtn.onclick = async () => {
+            await copyTextFallback(directUrl);
+            showToast('Link copied! Chrome me paste karke PDF download karein.');
+        };
+
+        const directBtn = document.getElementById('modalDirectSaveBtn');
+        directBtn.onclick = () => {
+            doc.save(fileName);
+            showToast(`Score Card download triggered for ${student.name}!`);
+        };
+
+        if (isRedirectMode) {
+            openBtn.classList.add('hidden');
+            directBtn.classList.remove('col-span-1');
+        } else {
+            openBtn.classList.remove('hidden');
+        }
+
+        modal.classList.remove('hidden');
+    }
 
     function showToast(message, isError = false) {
         let toast = document.getElementById('downloadToast');
@@ -1263,7 +1437,7 @@
         return { grade: 'NEEDS IMPROVEMENT', remark: 'More practice and regular revision are recommended.' };
     }
 
-    async function downloadScoreCard(studentIdx) {
+    async function downloadScoreCard(studentIdx, options = {}) {
         if (!window.jspdf || !window.jspdf.jsPDF) {
             showToast('PDF library is still loading. Please try again in a second.', true);
             return;
@@ -1607,8 +1781,41 @@
             doc.text(meta.institute, 164, 278, { align: 'center' });
 
             const safeName = String(student.name || 'Student').trim().replace(/[^a-zA-Z0-9]+/g, '_');
-            doc.save(`Score_Card_${safeName}_${currentMonthKey}.pdf`);
-            showToast(`Score Card downloaded for ${student.name}!`);
+            const fileName = `Score_Card_${safeName}_${currentMonthKey}.pdf`;
+            const directUrl = getScoreCardShareUrl(currentMonthKey, student, studentIdx);
+            const inWebView = isInAppWebView();
+
+            if (inWebView) {
+                // In an App WebView: attempt opening external browser unless already redirected inside same WebView
+                if (!options.fromRedirect) {
+                    try {
+                        window.open(directUrl, '_blank', 'noopener');
+                    } catch (e) { /* ignore popup block */ }
+                }
+                openScoreCardModal({
+                    student,
+                    meta,
+                    scoreSummary: kpi1.val,
+                    directUrl,
+                    doc,
+                    fileName,
+                    isRedirectMode: false
+                });
+            } else {
+                doc.save(fileName);
+                showToast(`Score Card downloaded for ${student.name}!`);
+                if (options.fromRedirect) {
+                    openScoreCardModal({
+                        student,
+                        meta,
+                        scoreSummary: kpi1.val,
+                        directUrl,
+                        doc,
+                        fileName,
+                        isRedirectMode: true
+                    });
+                }
+            }
         } catch (err) {
             console.error(err);
             showToast('Could not generate Score Card PDF. Please try again.', true);
@@ -1725,11 +1932,38 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
         loadInstituteLogo('coaching');
         loadInstituteLogo('computer');
-        loadResults('sst2026'); // Default to latest test: S.ST Test 27-12-2026
-        document.getElementById('monthSelect').addEventListener('change', (e) => loadResults(e.target.value));
+
+        const params = new URLSearchParams(window.location.search);
+        const paramMonth = params.get('month');
+        const paramSl = params.get('sl');
+        const paramIdx = params.get('idx');
+        const autoDownload = params.get('autodownload') === '1';
+
+        const monthSelect = document.getElementById('monthSelect');
+        const initialMonth = (paramMonth && monthSelect.querySelector(`option[value="${paramMonth}"]`))
+            ? paramMonth
+            : 'sst2026';
+        monthSelect.value = initialMonth;
+
+        await loadResults(initialMonth);
+
+        if (autoDownload && currentData.length > 0) {
+            let target = null;
+            if (paramSl !== null) {
+                target = currentData.find(s => String(s.sl_no) === String(paramSl));
+            }
+            if (!target && paramIdx !== null && currentData[Number(paramIdx)]) {
+                target = currentData[Number(paramIdx)];
+            }
+            if (target) {
+                await downloadScoreCard(target._idx, { fromRedirect: true });
+            }
+        }
+
+        monthSelect.addEventListener('change', (e) => loadResults(e.target.value));
         document.getElementById('searchInput').addEventListener('input', filterTable);
     });
 </script>
