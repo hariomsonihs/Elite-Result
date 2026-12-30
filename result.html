@@ -3,71 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Result Search - Elite Computer Classes</title>
+    <title>Student Result Portal - Elite Classes & Coaching</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
         body {
-            background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
+            background: radial-gradient(circle at 10% 10%, #312e81 0%, transparent 45%),
+                        radial-gradient(circle at 90% 20%, #4338ca 0%, transparent 40%),
+                        linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #1e3a8a 100%);
+            background-attachment: fixed;
             min-height: 100vh;
             font-family: 'Poppins', sans-serif;
             color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        .ambient-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(75px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(24px, -28px) scale(1.08); }
         }
 
         .card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            transition: all 0.3s ease;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            background: rgba(255, 255, 255, 0.93);
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
         }
 
         .card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.45);
+            box-shadow: 0 24px 55px -12px rgba(15, 23, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        .glass-dark {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.45);
         }
 
         .search-input, .month-select {
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
         }
 
         .search-input:focus, .month-select:focus {
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.35);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.22);
         }
 
         .table-row {
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.18s ease;
         }
 
         .table-row:hover {
-            background-color: #e0f2fe !important;
-            transform: scale(1.002);
+            background-color: #eef2ff !important;
         }
 
         .top-student {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
             font-weight: 600;
         }
 
-        .rank-1 { 
-            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important; 
+        .rank-1 {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
         }
-        .rank-2 { 
-            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important; 
+        .rank-2 {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important;
         }
-        .rank-3 { 
-            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%) !important; 
+        .rank-3 {
+            background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important;
         }
 
         .highlight {
             background-color: #fef08a;
             color: #854d0e;
-            padding: 2px 4px;
-            border-radius: 4px;
+            padding: 2px 5px;
+            border-radius: 5px;
             font-weight: 600;
         }
 
@@ -81,17 +109,58 @@
             }
         }
 
-        .fade-in { animation: fadeIn 0.4s ease-in; }
+        .fade-in { animation: fadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .spinner-ring {
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top-color: #4f46e5;
+            border-radius: 9999px;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #tableWrapper::-webkit-scrollbar,
+        .overflow-x-auto::-webkit-scrollbar {
+            height: 7px;
+        }
+        #tableWrapper::-webkit-scrollbar-track,
+        .overflow-x-auto::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        #tableWrapper::-webkit-scrollbar-thumb,
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+            background: #a5b4fc;
+            border-radius: 9999px;
+        }
+        #tableWrapper::-webkit-scrollbar-thumb:hover,
+        .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
         }
 
         .pdf-viewer {
             width: 100%;
             height: 80vh;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
         }
 
         @media (max-width: 768px) {
@@ -114,29 +183,118 @@
         }
     </style>
 </head>
-<body class="text-gray-800 flex flex-col items-center py-8 px-4">
-<div class="container mx-auto max-w-6xl">
-    <!-- Header -->
-    <div class="text-center mb-8 animate__animated animate__fadeIn">
-        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2 tracking-wide drop-shadow-md">Elite Computer Classes</h1>
-        <h2 id="resultTitle" class="text-2xl md:text-3xl font-semibold text-indigo-200">December 2026 - S.ST Test (27-12-2026)</h2>
+<body class="text-gray-800 flex flex-col items-center py-6 md:py-10 px-3 md:px-6 relative">
+<!-- Ambient Background Orbs -->
+<div class="ambient-orb w-72 h-72 bg-indigo-500 -top-16 -left-16"></div>
+<div class="ambient-orb w-80 h-80 bg-purple-500 top-1/3 -right-24" style="animation-delay: 2s;"></div>
+<div class="ambient-orb w-72 h-72 bg-cyan-500 bottom-10 left-1/4" style="animation-delay: 4s;"></div>
+
+<div class="container mx-auto max-w-6xl relative z-10 flex-1 w-full">
+    <!-- Hero Header -->
+    <div class="text-center mb-7 animate__animated animate__fadeIn">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark text-indigo-100 text-xs md:text-sm font-medium mb-4">
+            <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+            </span>
+            <span>Official Examination Result &amp; Score Card Portal</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-sky-200 mb-2 tracking-tight drop-shadow-sm">
+            Elite Result Portal
+        </h1>
+        <h2 id="resultTitle" class="text-lg sm:text-xl md:text-2xl font-semibold text-indigo-200/95">December 2026 - S.ST Test (27-12-2026)</h2>
     </div>
 
-    <!-- Month Selection Card -->
-    <div class="card p-6 mb-8">
-        <div class="relative">
-            <label for="monthSelect" class="block text-sm font-semibold text-indigo-900 mb-2">Select Examination Month & Type:</label>
-            <select id="monthSelect" class="month-select w-full p-4 rounded-lg border-2 border-indigo-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-400 text-lg shadow-sm cursor-pointer font-medium text-indigo-900 bg-white">
-                <option value="sst2026" selected>December 2026 - S.ST Test (27-12-2026)</option>
-                <option value="december2026">December 2026 (Combined Test)</option>
-                <option value="october">October 2026 (Typing Test Result)</option>
-                <option value="september">September 2026 (Written Test)</option>
-                <option value="june">June 2026 (Written Test)</option>
-                <option value="april">April 2026 (Written Test)</option>
-                <option value="december">December 2025 (Written Test)</option>
-                <option value="august">August 2025 (Combined Test)</option>
-                <option value="july">July 2025</option>
-            </select>
+    <!-- Quick Stats Bar -->
+    <div id="quickStatsBar" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 fade-in">
+        <div class="glass-dark rounded-2xl p-3.5 md:p-4 text-white">
+            <div class="text-[11px] uppercase tracking-wider text-indigo-200/80 font-semibold">Institute</div>
+            <div id="statInstitute" class="text-sm md:text-base font-bold mt-0.5 truncate">Elite Coaching Centre</div>
+        </div>
+        <div class="glass-dark rounded-2xl p-3.5 md:p-4 text-white">
+            <div class="text-[11px] uppercase tracking-wider text-indigo-200/80 font-semibold">Total Students</div>
+            <div id="statStudents" class="text-lg md:text-xl font-extrabold mt-0.5 text-sky-200">...</div>
+        </div>
+        <div class="glass-dark rounded-2xl p-3.5 md:p-4 text-white">
+            <div class="text-[11px] uppercase tracking-wider text-indigo-200/80 font-semibold">Highest Score</div>
+            <div id="statTopScore" class="text-lg md:text-xl font-extrabold mt-0.5 text-amber-300">...</div>
+        </div>
+        <div class="glass-dark rounded-2xl p-3.5 md:p-4 text-white">
+            <div class="text-[11px] uppercase tracking-wider text-indigo-200/80 font-semibold">Exam Date</div>
+            <div id="statTestDate" class="text-sm md:text-base font-bold mt-0.5 text-emerald-300">27-12-2026</div>
+        </div>
+    </div>
+
+    <!-- Unified Control Card (Month Select + Search) -->
+    <div id="controlCard" class="card p-5 md:p-6 mb-7">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+            <div>
+                <label for="monthSelect" class="flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-indigo-900 mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Select Examination</span>
+                </label>
+                <select id="monthSelect" class="month-select w-full p-3.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 text-sm md:text-base cursor-pointer font-semibold text-indigo-950 bg-white/95">
+                    <option value="sst2026" selected>December 2026 - S.ST Test (27-12-2026)</option>
+                    <option value="december2026">December 2026 (Combined Test)</option>
+                    <option value="october">October 2026 (Typing Test Result)</option>
+                    <option value="september">September 2026 (Written Test)</option>
+                    <option value="june">June 2026 (Written Test)</option>
+                    <option value="april">April 2026 (Written Test)</option>
+                    <option value="december">December 2025 (Written Test)</option>
+                    <option value="august">August 2025 (Combined Test)</option>
+                    <option value="july">July 2025</option>
+                </select>
+            </div>
+            <div id="searchCard">
+                <label for="searchInput" class="flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-indigo-900 mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <span>Search Student</span>
+                </label>
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Name, roll no, batch time, rank..." class="search-input w-full p-3.5 pl-11 pr-10 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 text-sm md:text-base bg-white/95 focus:outline-none">
+                    <div class="absolute left-3.5 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <button type="button" id="clearSearchBtn" onclick="document.getElementById('searchInput').value=''; filterTable();" class="hidden absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-indigo-600 p-1 rounded-full" title="Clear search">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 mt-4 pt-3 border-t border-indigo-100/80 text-xs md:text-sm text-gray-600 font-medium">
+            <span id="resultsCount" class="inline-flex items-center gap-1.5 text-indigo-900 font-semibold">Loading students...</span>
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">
+                    📄 Click Name / Score Card for PDF
+                </span>
+                <span class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full font-semibold">⚡ Live Filter</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attractive Loading Skeleton -->
+    <div id="loadingSkeleton" class="hidden space-y-6 mb-8">
+        <div class="card p-6 md:p-8">
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <div class="spinner-ring w-6 h-6"></div>
+                <span class="text-sm md:text-base font-semibold text-indigo-800 animate-pulse">Fetching examination result data...</span>
+            </div>
+            <div class="space-y-3">
+                <div class="h-10 rounded-xl skeleton-shimmer"></div>
+                <div class="h-11 rounded-xl skeleton-shimmer"></div>
+                <div class="h-11 rounded-xl skeleton-shimmer"></div>
+                <div class="h-11 rounded-xl skeleton-shimmer"></div>
+                <div class="h-11 rounded-xl skeleton-shimmer"></div>
+                <div class="h-11 rounded-xl skeleton-shimmer"></div>
+            </div>
         </div>
     </div>
 
@@ -153,21 +311,21 @@
     <!-- Table Container -->
     <div id="tableContainer" class="table-container">
         <!-- Banner Header for Test Type -->
-        <div id="writtenTestHeader" class="text-center mb-6">
-            <h2 id="testTypeBannerTitle" class="text-2xl md:text-3xl font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-4 rounded-xl shadow-lg">
-                ⌨️ TYPING TEST RESULT - 15/10/2026
+        <div id="writtenTestHeader" class="text-center mb-6 fade-in">
+            <h2 id="testTypeBannerTitle" class="text-xl sm:text-2xl md:text-3xl font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-4 rounded-2xl shadow-lg border border-white/20">
+                📘 ELITE COACHING CENTRE - S.ST TEST (27/12/2026)
             </h2>
         </div>
 
         <!-- Top Students Card -->
-        <div id="topStudentsCard" class="card p-4 md:p-6 mb-8">
+        <div id="topStudentsCard" class="card p-4 md:p-6 mb-7 fade-in">
             <div class="w-full">
-                <h3 id="topOverallTitle" class="text-xl font-bold text-indigo-800 mb-3 border-b-2 border-indigo-200 pb-2 text-center tracking-wide">
+                <h3 id="topOverallTitle" class="text-lg md:text-xl font-bold text-indigo-900 mb-4 border-b border-indigo-100 pb-3 text-center tracking-wide">
                     🏆 OVERALL TOP STUDENTS (RANKS 1 - 10)
                 </h3>
-                <div class="overflow-x-auto">
-                    <table id="overallTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
-                        <thead id="overallTopHead" class="bg-indigo-600 text-white">
+                <div class="overflow-x-auto rounded-xl border border-indigo-100 shadow-sm">
+                    <table id="overallTopTable" class="min-w-full bg-white">
+                        <thead id="overallTopHead" class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
                             <tr>
                                 <th class="p-2.5 text-left whitespace-nowrap">Rank</th>
                                 <th class="p-2.5 text-left whitespace-nowrap">Name</th>
@@ -181,35 +339,35 @@
                     </table>
                 </div>
 
-                <div id="typingWrittenSection" class="flex flex-col md:flex-row mt-6 gap-6">
-                    <div class="w-full md:w-1/2">
-                        <h3 id="typingTopTitle" class="text-lg md:text-xl font-bold text-indigo-800 mb-3 border-b-2 border-indigo-200 pb-1 flex items-center gap-2">
+                <div id="typingWrittenSection" class="flex flex-col md:flex-row mt-6 gap-5">
+                    <div class="w-full md:w-1/2 bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
+                        <h3 id="typingTopTitle" class="text-base md:text-lg font-bold text-indigo-900 mb-3 pb-2 border-b border-indigo-200 flex items-center gap-2">
                             <span>⌨️</span> <span>ENGLISH TYPING TOP-3</span>
                         </h3>
-                        <div class="overflow-x-auto">
-                            <table id="typingTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
-                                <thead id="typingTopHead" class="bg-indigo-600 text-white">
+                        <div class="overflow-x-auto rounded-xl border border-indigo-100 shadow-sm">
+                            <table id="typingTopTable" class="min-w-full bg-white">
+                                <thead id="typingTopHead" class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm">
                                     <tr>
-                                        <th class="p-2 text-left">Rank</th>
-                                        <th class="p-2 text-left">Name</th>
-                                        <th class="p-2 text-left">Speed & Acc.</th>
+                                        <th class="p-2.5 text-left">Rank</th>
+                                        <th class="p-2.5 text-left">Name</th>
+                                        <th class="p-2.5 text-left">Speed & Acc.</th>
                                     </tr>
                                 </thead>
                                 <tbody id="typingTopBody" class="divide-y divide-gray-100"></tbody>
                             </table>
                         </div>
                     </div>
-                    <div class="w-full md:w-1/2">
-                        <h3 id="writtenTopTitle" class="text-lg md:text-xl font-bold text-purple-800 mb-3 border-b-2 border-purple-200 pb-1 flex items-center gap-2">
+                    <div class="w-full md:w-1/2 bg-purple-50/50 p-4 rounded-2xl border border-purple-100">
+                        <h3 id="writtenTopTitle" class="text-base md:text-lg font-bold text-purple-900 mb-3 pb-2 border-b border-purple-200 flex items-center gap-2">
                             <span>🇮🇳</span> <span>HINDI TYPING TOP-3</span>
                         </h3>
-                        <div class="overflow-x-auto">
-                            <table id="writtenTopTable" class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
-                                <thead id="writtenTopHead" class="bg-purple-700 text-white">
+                        <div class="overflow-x-auto rounded-xl border border-purple-100 shadow-sm">
+                            <table id="writtenTopTable" class="min-w-full bg-white">
+                                <thead id="writtenTopHead" class="bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white text-sm">
                                     <tr>
-                                        <th class="p-2 text-left">Rank</th>
-                                        <th class="p-2 text-left">Name</th>
-                                        <th class="p-2 text-left">Speed & Acc.</th>
+                                        <th class="p-2.5 text-left">Rank</th>
+                                        <th class="p-2.5 text-left">Name</th>
+                                        <th class="p-2.5 text-left">Speed & Acc.</th>
                                     </tr>
                                 </thead>
                                 <tbody id="writtenTopBody" class="divide-y divide-gray-100"></tbody>
@@ -220,28 +378,19 @@
             </div>
         </div>
 
-        <!-- Search Input Card -->
-        <div id="searchCard" class="card p-5 mb-8">
-            <div class="relative">
-                <input type="text" id="searchInput" placeholder="Search by student name, roll no, batch time, rank..." class="search-input w-full p-4 pl-12 rounded-lg border-2 border-indigo-100 focus:border-indigo-500 text-base md:text-lg shadow-sm focus:outline-none">
-                <div class="absolute left-4 top-1/2 transform -translate-y-1/2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                </div>
-            </div>
-            <div class="flex justify-between items-center mt-3 px-1 text-sm text-gray-500 font-medium">
-                <span id="resultsCount">Loading students...</span>
-                <span class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full font-semibold">Live Filter</span>
-            </div>
-        </div>
-
         <!-- Results Table Card -->
-        <div id="tableCard" class="card p-4 md:p-6 mb-12">
-            <div class="overflow-x-auto" id="tableWrapper">
-                <table id="resultsTable" class="responsive-table min-w-full text-left">
+        <div id="tableCard" class="card p-4 md:p-6 mb-10 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-indigo-100">
+                <h3 class="text-lg md:text-xl font-bold text-indigo-950 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Complete Merit &amp; Result Sheet</span>
+                </h3>
+                <span class="text-xs font-medium text-gray-500">Scroll horizontally on mobile to view all columns</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-indigo-100 shadow-sm" id="tableWrapper">
+                <table id="resultsTable" class="responsive-table min-w-full text-left bg-white">
                     <thead>
-                        <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                        <tr class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm md:text-base">
                             <th class="p-3 whitespace-nowrap">Sl.No</th>
                             <th class="p-3 whitespace-nowrap">Rank</th>
                             <th class="p-3 whitespace-nowrap">Student's Name</th>
@@ -259,8 +408,71 @@
     </div>
 </div>
 
+<!-- Footer Credit -->
+<footer class="w-full max-w-6xl mx-auto mt-2 mb-4 relative z-10">
+    <a href="https://www.instagram.com/hariomsonihs/" target="_blank" rel="noopener noreferrer"
+       class="group glass-dark flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 rounded-2xl text-white/90 hover:text-white hover:bg-white/15 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-center gap-3 text-sm md:text-base text-center sm:text-left">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white shadow-md group-hover:scale-110 transition-transform duration-300 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+            </span>
+            <span>
+                Design and Developed by <strong class="font-bold text-white group-hover:text-amber-300 transition-colors">Hariom Kumar</strong>
+            </span>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-indigo-100 group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:to-amber-500 group-hover:text-white group-hover:border-transparent transition-all duration-300">
+            <span>@hariomsonihs</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+        </span>
+    </a>
+</footer>
+
 <script>
     let currentData = [];
+    let currentMonthKey = 'sst2026';
+    const logoCache = {};
+
+    function showToast(message, isError = false) {
+        let toast = document.getElementById('downloadToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'downloadToast';
+            toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-xl font-semibold text-sm text-white transition-all duration-300 flex items-center gap-2';
+            document.body.appendChild(toast);
+        }
+        toast.style.backgroundColor = isError ? '#dc2626' : '#059669';
+        toast.textContent = message;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(12px)';
+        }, 3200);
+    }
+
+    function renderStudentNameCell(student) {
+        const idx = student._idx !== undefined ? student._idx : currentData.indexOf(student);
+        return `
+            <div class="flex items-center justify-between gap-2 min-w-[200px]">
+                <button type="button" onclick="downloadScoreCard(${idx})" class="text-left font-semibold text-gray-900 hover:text-indigo-700 hover:underline focus:outline-none cursor-pointer" title="Click to download Score Card PDF">
+                    ${student.highlightedName || student.name}
+                </button>
+                <button type="button" onclick="downloadScoreCard(${idx})" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white border border-indigo-200 transition-colors shrink-0 shadow-sm cursor-pointer" title="Download Score Card PDF">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Score Card</span>
+                </button>
+            </div>
+        `;
+    }
 
     function renderRank(rank) {
         if (!rank && rank !== 0) return '-';
@@ -282,7 +494,7 @@
         const thead = document.querySelector('#resultsTable thead');
         if (testType === 'typing') {
             thead.innerHTML = `
-                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                <tr class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 text-white text-sm md:text-base">
                     <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
@@ -295,7 +507,7 @@
             `;
         } else if (testType === 'sst') {
             thead.innerHTML = `
-                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                <tr class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 text-white text-sm md:text-base">
                     <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
@@ -309,7 +521,7 @@
             `;
         } else if (testType === 'written') {
             thead.innerHTML = `
-                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                <tr class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 text-white text-sm md:text-base">
                     <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
@@ -321,7 +533,7 @@
             `;
         } else { // combined (August)
             thead.innerHTML = `
-                <tr class="bg-indigo-600 text-white text-sm md:text-base">
+                <tr class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 text-white text-sm md:text-base">
                     <th class="p-3 whitespace-nowrap font-semibold">Sl.No</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Rank</th>
                     <th class="p-3 whitespace-nowrap font-semibold">Student's Name</th>
@@ -362,7 +574,7 @@
                 row.innerHTML = `
                     <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
                     <td class="p-3">${renderRank(student.rank)}</td>
-                    <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
+                    <td class="p-3">${renderStudentNameCell(student)}</td>
                     <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
                     <td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${student.eng_speed} <span class="text-xs font-normal text-gray-500">WPM</span></td>
                     <td class="p-3 font-semibold text-emerald-600">${student.eng_accuracy || '-'}</td>
@@ -373,7 +585,7 @@
                 row.innerHTML = `
                     <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
                     <td class="p-3">${renderRank(student.rank)}</td>
-                    <td class="p-3 font-semibold text-gray-900 whitespace-nowrap">${student.highlightedName || student.name}</td>
+                    <td class="p-3 whitespace-nowrap">${renderStudentNameCell(student)}</td>
                     <td class="p-3 text-gray-600 font-medium">${student.roll_no ?? '-'}</td>
                     <td class="p-3 text-gray-700 font-medium">${student.correct_objective ?? '-'}</td>
                     <td class="p-3 font-semibold text-indigo-700">${student.objective_marks ?? '-'}</td>
@@ -385,7 +597,7 @@
                 row.innerHTML = `
                     <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
                     <td class="p-3">${renderRank(student.rank)}</td>
-                    <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
+                    <td class="p-3">${renderStudentNameCell(student)}</td>
                     <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
                     <td class="p-3 text-gray-600">${student.total_marks}</td>
                     <td class="p-3 font-bold text-indigo-700">${student.obtained_marks}</td>
@@ -395,7 +607,7 @@
                 row.innerHTML = `
                     <td class="p-3 text-gray-500 font-medium">${student.sl_no || '-'}</td>
                     <td class="p-3">${renderRank(student.rank)}</td>
-                    <td class="p-3 font-semibold text-gray-900">${student.highlightedName || student.name}</td>
+                    <td class="p-3">${renderStudentNameCell(student)}</td>
                     <td class="p-3 text-gray-600 whitespace-nowrap font-medium">${student.class_time}</td>
                     <td class="p-3 text-gray-600">${student.st_tm || 'S.T'}</td>
                     <td class="p-3 font-bold text-indigo-700">${student.typing_speed || '-'}</td>
@@ -698,8 +910,45 @@
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
+    function updateQuickStats(data, month) {
+        const meta = getExamMetadata(month);
+        const testType = getTestType(data);
+        const statInst = document.getElementById('statInstitute');
+        const statStud = document.getElementById('statStudents');
+        const statTop = document.getElementById('statTopScore');
+        const statDate = document.getElementById('statTestDate');
+
+        if (statInst) statInst.textContent = meta.instituteType === 'coaching' ? 'Elite Coaching Centre' : 'Elite Computer Classes';
+        if (statStud) statStud.textContent = data ? data.length : 0;
+        if (statDate) statDate.textContent = meta.testDate;
+
+        if (statTop) {
+            if (!data || data.length === 0) {
+                statTop.textContent = '-';
+            } else if (testType === 'typing') {
+                const maxSpd = Math.max(...data.map(s => parseInt(s.eng_speed) || 0));
+                statTop.textContent = `${maxSpd} WPM`;
+            } else if (testType === 'sst') {
+                const maxTot = Math.max(...data.map(s => Number(s.total_marks) || 0));
+                statTop.textContent = `${maxTot} / 100`;
+            } else if (testType === 'combined') {
+                const maxTot = Math.max(...data.map(s => Number(s.total_marks) || 0));
+                statTop.textContent = `${maxTot} / ${meta.maxTotal || 45}`;
+            } else {
+                const maxObt = Math.max(...data.map(s => Number(s.obtained_marks) || 0));
+                const maxPossible = data[0].total_marks || 30;
+                statTop.textContent = `${maxObt} / ${maxPossible}`;
+            }
+        }
+    }
+
     function filterTable() {
-        const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+        const inputEl = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        const searchTerm = inputEl.value.trim().toLowerCase();
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', searchTerm.length === 0);
+        }
         if (!searchTerm) {
             populateTable(currentData);
             return;
@@ -724,7 +973,650 @@
         populateTable(filteredData);
     }
 
+    function getExamMetadata(monthKey) {
+        const metaMap = {
+            'sst2026': {
+                institute: 'ELITE COACHING CENTRE',
+                instituteSub: 'Excellence in Academic & Competitive Studies',
+                instituteType: 'coaching',
+                testName: 'Social Studies (S.ST) Assessment',
+                testDate: '27-12-2026'
+            },
+            'december2026': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Combined Test (Theory & Typing)',
+                testDate: 'December 2026',
+                maxTyping: 30,
+                maxWritten: 15,
+                maxTotal: 45
+            },
+            'october': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Typing Speed & Accuracy Test',
+                testDate: '15-10-2026'
+            },
+            'september': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Written Examination',
+                testDate: 'September 2026'
+            },
+            'june': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Written Examination',
+                testDate: 'June 2026'
+            },
+            'april': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Written Examination',
+                testDate: 'April 2026'
+            },
+            'december': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Written Examination',
+                testDate: 'December 2025'
+            },
+            'august': {
+                institute: 'ELITE COMPUTER CLASSES',
+                instituteSub: 'Professional Computer & Typing Training Institute',
+                instituteType: 'computer',
+                testName: 'Combined Test (Theory & Typing)',
+                testDate: 'August 2025',
+                maxTyping: 25,
+                maxWritten: 40,
+                maxTotal: 65
+            }
+        };
+        return metaMap[monthKey] || metaMap['december2026'];
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    function loadInstituteLogo(type) {
+        if (logoCache[type]) return Promise.resolve(logoCache[type]);
+        const src = type === 'coaching' ? './elite_coaching.png' : './elite_computer_logo.jpg';
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 280;
+                    canvas.height = 280;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(140, 140, 138, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Clip inside circle so both logos sit cleanly in circular badge
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(140, 140, 132, 0, Math.PI * 2);
+                    ctx.clip();
+
+                    const scale = Math.min(264 / img.width, 264 / img.height);
+                    const dw = img.width * scale;
+                    const dh = img.height * scale;
+                    ctx.drawImage(img, (280 - dw) / 2, (280 - dh) / 2, dw, dh);
+                    ctx.restore();
+
+                    logoCache[type] = canvas.toDataURL('image/png');
+                    resolve(logoCache[type]);
+                } catch (e) {
+                    resolve(createFallbackLogo(type));
+                }
+            };
+            img.onerror = () => resolve(createFallbackLogo(type));
+            img.src = src;
+        });
+    }
+
+    function createFallbackLogo(type) {
+        if (logoCache[type]) return logoCache[type];
+        const canvas = document.createElement('canvas');
+        canvas.width = 280;
+        canvas.height = 280;
+        const ctx = canvas.getContext('2d');
+        const cx = 140;
+        const cy = 140;
+
+        // Clean white circular base
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 134, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (type === 'coaching') {
+            // ELITE COACHING CENTRE: Emerald-Teal & Gold Academic Crest Logo
+            const grad = ctx.createLinearGradient(20, 20, 260, 260);
+            grad.addColorStop(0, '#0f766e');
+            grad.addColorStop(1, '#065f46');
+
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 124, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#d97706';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 112, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Academic Shield inside
+            ctx.fillStyle = '#ecfdf5';
+            ctx.strokeStyle = '#0f766e';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx, 50);
+            ctx.lineTo(205, 72);
+            ctx.lineTo(200, 148);
+            ctx.quadraticCurveTo(195, 202, cx, 224);
+            ctx.quadraticCurveTo(85, 202, 80, 148);
+            ctx.lineTo(75, 72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Graduation cap on top of shield
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath();
+            ctx.moveTo(cx, 74);
+            ctx.lineTo(188, 96);
+            ctx.lineTo(cx, 118);
+            ctx.lineTo(92, 96);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(114, 114, 52, 11);
+            ctx.beginPath();
+            ctx.arc(182, 114, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#d97706';
+            ctx.beginPath();
+            ctx.moveTo(182, 98);
+            ctx.lineTo(182, 128);
+            ctx.stroke();
+
+            // Open Book below cap
+            ctx.fillStyle = '#065f46';
+            ctx.beginPath();
+            ctx.moveTo(cx, 140);
+            ctx.quadraticCurveTo(116, 130, 96, 138);
+            ctx.lineTo(96, 174);
+            ctx.quadraticCurveTo(118, 166, cx, 178);
+            ctx.quadraticCurveTo(162, 166, 184, 174);
+            ctx.lineTo(184, 138);
+            ctx.quadraticCurveTo(164, 130, cx, 140);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, 142);
+            ctx.lineTo(cx, 176);
+            ctx.stroke();
+
+            // Bottom Ribbon Banner
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(88, 188, 104, 22);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('ELITE COACHING', cx, 199);
+        } else {
+            // ELITE COMPUTER CLASSES: Royal Navy & Indigo Tech Monitor Logo
+            const grad = ctx.createLinearGradient(20, 20, 260, 260);
+            grad.addColorStop(0, '#1e3a8a');
+            grad.addColorStop(1, '#4f46e5');
+
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 124, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 112, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Monitor bezel
+            ctx.fillStyle = '#1e3a8a';
+            drawRoundedRect(ctx, 68, 70, 144, 96, 12);
+            ctx.fill();
+
+            // Glowing screen
+            const scrGrad = ctx.createLinearGradient(78, 80, 202, 156);
+            scrGrad.addColorStop(0, '#4f46e5');
+            scrGrad.addColorStop(1, '#0ea5e9');
+            ctx.fillStyle = scrGrad;
+            drawRoundedRect(ctx, 78, 80, 124, 76, 6);
+            ctx.fill();
+
+            // Code / tech symbol inside screen
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('</>', cx, 116);
+
+            // Monitor stand & keyboard base
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(126, 166, 28, 16);
+            drawRoundedRect(ctx, 96, 182, 88, 10, 5);
+            ctx.fill();
+
+            // Gold accent pill at bottom
+            ctx.fillStyle = '#f59e0b';
+            drawRoundedRect(ctx, 92, 198, 96, 22, 11);
+            ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('ECC • TECH', cx, 209);
+        }
+
+        logoCache[type] = canvas.toDataURL('image/png');
+        return logoCache[type];
+    }
+
+    function getGradeAndRemark(pct, testType, rawSpeed) {
+        if (testType === 'typing') {
+            if (rawSpeed >= 30) return { grade: 'EXCELLENT', remark: 'Outstanding typing speed and strong keyboard command.' };
+            if (rawSpeed >= 20) return { grade: 'VERY GOOD', remark: 'Good typing speed! Aim for 30+ WPM with high accuracy.' };
+            if (rawSpeed >= 10) return { grade: 'SATISFACTORY', remark: 'Steady progress. Regular typing practice will boost speed.' };
+            return { grade: 'NEEDS PRACTICE', remark: 'Keep practicing daily to build speed and accuracy.' };
+        }
+        if (pct >= 85) return { grade: 'DISTINCTION', remark: 'Exceptional academic performance! Keep shining.' };
+        if (pct >= 75) return { grade: 'FIRST CLASS +', remark: 'Excellent score! Strong command over the test syllabus.' };
+        if (pct >= 60) return { grade: 'FIRST DIVISION', remark: 'Very good performance. Aim for distinction next time.' };
+        if (pct >= 45) return { grade: 'SECOND DIVISION', remark: 'Good effort. Focus on weak areas for a higher rank.' };
+        if (pct >= 33) return { grade: 'PASS', remark: 'Qualified. Consistent revision will improve your score.' };
+        return { grade: 'NEEDS IMPROVEMENT', remark: 'More practice and regular revision are recommended.' };
+    }
+
+    async function downloadScoreCard(studentIdx) {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast('PDF library is still loading. Please try again in a second.', true);
+            return;
+        }
+        const student = currentData[studentIdx];
+        if (!student) {
+            showToast('Student record not found.', true);
+            return;
+        }
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const testType = getTestType(currentData);
+            const meta = getExamMetadata(currentMonthKey);
+            const isCoaching = meta.instituteType === 'coaching';
+
+            const theme = isCoaching
+                ? { primary: [153, 27, 27], secondary: [185, 28, 28], tint: [254, 242, 242], accent: [217, 119, 6], pillText: [153, 27, 27] }
+                : { primary: [30, 58, 138], secondary: [79, 70, 229], tint: [238, 242, 255], accent: [245, 158, 11], pillText: [30, 58, 138] };
+
+            // Outer professional double border
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.5);
+            doc.rect(10, 10, 190, 277);
+            doc.setDrawColor(...theme.primary);
+            doc.setLineWidth(0.8);
+            doc.rect(12, 12, 186, 273);
+
+            // Subtle diagonal watermark
+            doc.setTextColor(241, 245, 249);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(34);
+            doc.text(meta.institute, 105, 178, { align: 'center', angle: 32 });
+
+            // Top Header Banner
+            doc.setFillColor(...theme.primary);
+            doc.rect(12, 12, 186, 43, 'F');
+            doc.setFillColor(...theme.accent);
+            doc.rect(12, 53.5, 186, 2, 'F');
+
+            // Logo inside white circular frame
+            doc.setFillColor(255, 255, 255);
+            doc.circle(32, 33.5, 15.5, 'F');
+            const logoDataUrl = await loadInstituteLogo(meta.instituteType);
+            doc.addImage(logoDataUrl, 'PNG', 18, 19.5, 28, 28);
+
+            // Institute Header Text
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(20);
+            doc.text(meta.institute, 54, 26);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.setTextColor(226, 232, 240);
+            doc.text(meta.instituteSub, 54, 32.5);
+
+            // Official Score Card Pill Badge
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(54, 37.5, 134, 9.5, 2, 2, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(...theme.pillText);
+            doc.text(`OFFICIAL SCORE CARD  •  ${meta.testName.toUpperCase()}`, 121, 43.7, { align: 'center' });
+
+            // Candidate Details Card
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.4);
+            doc.roundedRect(18, 63, 174, 42, 3, 3, 'FD');
+
+            // Left accent stripe on candidate card
+            doc.setFillColor(...theme.secondary);
+            doc.roundedRect(18, 63, 3, 42, 1.5, 1.5, 'F');
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8);
+            doc.setTextColor(100, 116, 139);
+            doc.text('CANDIDATE NAME', 26, 70);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(15.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text(String(student.name || '-').toUpperCase(), 26, 77.5);
+
+            // 2x2 Sub-details
+            const idLabel = testType === 'sst' ? 'ROLL NUMBER' : 'BATCH TIME';
+            const idVal = testType === 'sst' ? String(student.roll_no ?? '-') : String(student.class_time || '-');
+
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text(idLabel, 26, 86);
+            doc.text('SERIAL NO.', 85, 86);
+            doc.text('TEST DATE', 26, 96.5);
+            doc.text('EXAMINATION', 85, 96.5);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(30, 41, 59);
+            doc.text(idVal, 26, 90.8);
+            doc.text(`#${student.sl_no ?? '-'}`, 85, 90.8);
+            doc.text(meta.testDate, 26, 101.2);
+            doc.text(meta.testName, 85, 101.2);
+
+            // Rank Highlight Box
+            const rankNum = Number(student.rank) || 0;
+            let rankBg = theme.tint;
+            let rankBorder = theme.primary;
+            let rankText = theme.primary;
+            let rankBadge = rankNum > 0 && rankNum <= 10 ? 'MERIT LIST' : 'QUALIFIED';
+
+            if (rankNum === 1) {
+                rankBg = [254, 243, 199]; rankBorder = [245, 158, 11]; rankText = [146, 64, 14]; rankBadge = '1ST POSITION';
+            } else if (rankNum === 2) {
+                rankBg = [241, 245, 249]; rankBorder = [100, 116, 139]; rankText = [51, 65, 85]; rankBadge = '2ND POSITION';
+            } else if (rankNum === 3) {
+                rankBg = [255, 237, 213]; rankBorder = [234, 88, 12]; rankText = [154, 52, 18]; rankBadge = '3RD POSITION';
+            }
+
+            doc.setFillColor(...rankBg);
+            doc.setDrawColor(...rankBorder);
+            doc.setLineWidth(0.7);
+            doc.roundedRect(146, 67, 41, 34, 2.5, 2.5, 'FD');
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.setTextColor(...rankText);
+            doc.text('RANK ACHIEVED', 166.5, 73, { align: 'center' });
+
+            doc.setFontSize(21);
+            doc.text(rankNum ? `#${rankNum}` : '-', 166.5, 86.5, { align: 'center' });
+
+            doc.setFontSize(7.5);
+            doc.text(rankBadge, 166.5, 96, { align: 'center' });
+
+            // Build Breakdown Rows based on Test Type
+            let rows = [];
+            let summaryRow = null;
+            let kpi1 = { label: 'TOTAL SCORE', val: '-' };
+            let kpi2 = { label: 'PERCENTAGE', val: '-' };
+            let pctForGrade = 0;
+            let rawSpeedForGrade = 0;
+
+            if (testType === 'sst') {
+                pctForGrade = Math.round((Number(student.total_marks) / 100) * 100);
+                rows = [
+                    ['1', 'Correct Objective Questions', '80 Questions', `${student.correct_objective} Correct`, 'Attempted'],
+                    ['2', 'Objective Section Marks', '40 Marks (0.5 each)', `${student.objective_marks}`, `${Math.round((student.objective_marks / 40) * 100)}%`],
+                    ['3', 'Subjective Section Marks', '40 Marks', `${student.subjective_marks}`, `${Math.round((student.subjective_marks / 40) * 100)}%`],
+                    ['4', 'Practical Assessment', '20 Marks', `${student.practical_marks}`, `${Math.round((student.practical_marks / 20) * 100)}%`]
+                ];
+                summaryRow = ['TOTAL MARKS OBTAINED', '100 Marks', `${student.total_marks} / 100`, `${student.total_marks}%`];
+                kpi1 = { label: 'GRAND TOTAL', val: `${student.total_marks} / 100` };
+                kpi2 = { label: 'PERCENTAGE', val: `${student.total_marks}%` };
+            } else if (testType === 'combined') {
+                const maxTyp = meta.maxTyping || 30;
+                const maxWrt = meta.maxWritten || 15;
+                const maxTot = meta.maxTotal || 45;
+                pctForGrade = Math.round((Number(student.total_marks) / maxTot) * 100);
+                rows = [
+                    ['1', 'English Typing Speed (Actual)', 'Speed Test (WPM)', `${student.typing_speed} WPM`, `${student.wpr_percent || '0%'} Acc.`],
+                    ['2', 'Typing Score (Evaluated)', `Max ${maxTyp} Marks`, `${student.typing_marks}`, Number(student.typing_speed) > maxTyp ? `Capped at ${maxTyp}` : 'Scored'],
+                    ['3', 'Written / Theory Examination', `Max ${maxWrt} Marks`, `${student.written_marks}`, `${Math.round((student.written_marks / maxWrt) * 100)}%`]
+                ];
+                summaryRow = ['TOTAL COMBINED MARKS', `${maxTot} Marks`, `${student.total_marks} / ${maxTot}`, `${pctForGrade}%`];
+                kpi1 = { label: 'TOTAL SCORE', val: `${student.total_marks} / ${maxTot}` };
+                kpi2 = { label: 'PERCENTAGE', val: `${pctForGrade}%` };
+            } else if (testType === 'typing') {
+                rawSpeedForGrade = parseInt(student.eng_speed) || 0;
+                rows = [
+                    ['1', 'English Typing Speed', 'Net Speed (WPM)', `${student.eng_speed} WPM`, 'Evaluated'],
+                    ['2', 'English Typing Accuracy', 'Accuracy (%)', `${student.eng_accuracy || '-'}`, 'Verified'],
+                    ['3', 'Hindi Typing Speed', 'Net Speed (WPM)', student.hin_speed ? `${student.hin_speed} WPM` : 'Not Appeared', student.hin_speed ? 'Evaluated' : '-'],
+                    ['4', 'Hindi Typing Accuracy', 'Accuracy (%)', student.hin_accuracy || '-', student.hin_accuracy ? 'Verified' : '-']
+                ];
+                summaryRow = ['PRIMARY TYPING RESULT', 'English Typing', `${student.eng_speed} WPM`, `${student.eng_accuracy || '-'}`];
+                kpi1 = { label: 'ENG SPEED', val: `${student.eng_speed} WPM` };
+                kpi2 = { label: 'ENG ACCURACY', val: `${student.eng_accuracy || '-'}` };
+            } else {
+                const maxM = Number(student.total_marks) || 30;
+                const obtM = Number(student.obtained_marks) || 0;
+                pctForGrade = Math.round((obtM / maxM) * 100);
+                rows = [
+                    ['1', 'Written Theory Examination', `Max ${maxM} Marks`, `${obtM} Marks`, `${student.percentage || pctForGrade + '%'}`]
+                ];
+                summaryRow = ['TOTAL MARKS OBTAINED', `${maxM} Marks`, `${obtM} / ${maxM}`, `${student.percentage || pctForGrade + '%'}`];
+                kpi1 = { label: 'MARKS OBTAINED', val: `${obtM} / ${maxM}` };
+                kpi2 = { label: 'PERCENTAGE', val: `${student.percentage || pctForGrade + '%'}` };
+            }
+
+            const gradeInfo = getGradeAndRemark(pctForGrade, testType, rawSpeedForGrade);
+
+            // Section Heading
+            let curY = 116;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(...theme.primary);
+            doc.text('DETAILED PERFORMANCE BREAKDOWN', 18, curY);
+            curY += 4;
+
+            // Table Header
+            const colX = [18, 30, 96, 136, 168];
+            const colW = [12, 66, 40, 32, 24];
+            doc.setFillColor(...theme.primary);
+            doc.rect(18, curY, 174, 10, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.setTextColor(255, 255, 255);
+            doc.text('Sl.', colX[0] + 4, curY + 6.5);
+            doc.text('Component / Subject', colX[1] + 2, curY + 6.5);
+            doc.text('Max / Criteria', colX[2] + 2, curY + 6.5);
+            doc.text('Obtained', colX[3] + 2, curY + 6.5);
+            doc.text('Status', colX[4] + 2, curY + 6.5);
+            curY += 10;
+
+            // Table Rows
+            rows.forEach((r, i) => {
+                doc.setFillColor(i % 2 === 0 ? 255 : 248, i % 2 === 0 ? 255 : 250, i % 2 === 0 ? 255 : 252);
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.3);
+                doc.rect(18, curY, 174, 10.5, 'FD');
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(71, 85, 105);
+                doc.text(r[0], colX[0] + 4, curY + 6.8);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(15, 23, 42);
+                doc.text(r[1], colX[1] + 2, curY + 6.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(71, 85, 105);
+                doc.text(r[2], colX[2] + 2, curY + 6.8);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...theme.primary);
+                doc.text(r[3], colX[3] + 2, curY + 6.8);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(5, 150, 105);
+                doc.text(r[4], colX[4] + 2, curY + 6.8);
+                curY += 10.5;
+            });
+
+            // Grand Total Row
+            if (summaryRow) {
+                doc.setFillColor(...theme.tint);
+                doc.setDrawColor(...theme.primary);
+                doc.setLineWidth(0.5);
+                doc.rect(18, curY, 174, 11.5, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(...theme.primary);
+                doc.text(summaryRow[0], colX[1] + 2, curY + 7.5);
+                doc.text(summaryRow[1], colX[2] + 2, curY + 7.5);
+                doc.text(summaryRow[2], colX[3] + 2, curY + 7.5);
+                doc.text(summaryRow[3], colX[4] + 2, curY + 7.5);
+                curY += 11.5;
+            }
+
+            // 3 KPI Summary Cards
+            curY += 10;
+            const kpiCards = [
+                { label: kpi1.label, val: kpi1.val },
+                { label: kpi2.label, val: kpi2.val },
+                { label: 'PERFORMANCE GRADE', val: gradeInfo.grade }
+            ];
+            kpiCards.forEach((card, i) => {
+                const kx = 18 + i * 60;
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.4);
+                doc.roundedRect(kx, curY, 54, 22, 2.5, 2.5, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(card.label, kx + 27, curY + 7.5, { align: 'center' });
+
+                doc.setFontSize(12);
+                doc.setTextColor(...theme.primary);
+                doc.text(card.val, kx + 27, curY + 16, { align: 'center' });
+            });
+
+            // Remarks Box
+            curY += 30;
+            doc.setFillColor(...theme.tint);
+            doc.setDrawColor(...theme.secondary);
+            doc.setLineWidth(0.35);
+            doc.roundedRect(18, curY, 174, 15, 2, 2, 'FD');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.setTextColor(...theme.primary);
+            doc.text('REMARKS:', 23, curY + 6.5);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(30, 41, 59);
+            doc.text(gradeInfo.remark, 42, curY + 6.5);
+            doc.setFontSize(7.8);
+            doc.setTextColor(100, 116, 139);
+            doc.text('Keep this score card for your academic record and future reference.', 23, curY + 12);
+
+            // Bottom Footer: Download Date & Time (Left Corner) + Signature Authority (Right Corner)
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.5);
+            doc.line(18, 250, 192, 250);
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const refId = `${isCoaching ? 'ECC-CC' : 'ECC-IT'}-${currentMonthKey.toUpperCase()}-${String(student.sl_no || studentIdx + 1).padStart(3, '0')}`;
+
+            // Bottom-Left Corner: Download Date, Time & Reference
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Downloaded On: ${dateStr}  |  ${timeStr}`, 18, 258);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Document Ref: ${refId}`, 18, 263.5);
+            doc.text('Computer generated score card. Valid with authorised signature.', 18, 269);
+
+            // Bottom-Right Corner: Teacher / Signature Authority
+            doc.setDrawColor(...theme.primary);
+            doc.setLineWidth(0.6);
+            doc.line(138, 264, 190, 264);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Signature Authority', 164, 269, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text('Class Teacher / Exam Controller', 164, 273.5, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...theme.primary);
+            doc.text(meta.institute, 164, 278, { align: 'center' });
+
+            const safeName = String(student.name || 'Student').trim().replace(/[^a-zA-Z0-9]+/g, '_');
+            doc.save(`Score_Card_${safeName}_${currentMonthKey}.pdf`);
+            showToast(`Score Card downloaded for ${student.name}!`);
+        } catch (err) {
+            console.error(err);
+            showToast('Could not generate Score Card PDF. Please try again.', true);
+        }
+    }
+
     async function loadResults(month) {
+        currentMonthKey = month;
         const fileMap = {
             'sst2026': './result_sst_dec2026.json',
             'december2026': './result_december_2026.json',
@@ -769,9 +1661,12 @@
             }
         }
 
-        // Show table container and hide PDF
+        // Show loading skeleton and hide previous content briefly
+        const skeleton = document.getElementById('loadingSkeleton');
+        const tableContainer = document.getElementById('tableContainer');
         document.getElementById('pdfContainer').style.display = 'none';
-        document.getElementById('tableContainer').style.display = 'block';
+        if (skeleton) skeleton.classList.remove('hidden');
+        if (tableContainer) tableContainer.style.display = 'none';
         document.getElementById('resultTitle').textContent = monthNames[month] || month;
 
         // Clean up previous coming soon message if present
@@ -782,20 +1677,33 @@
             const url = fileMap[month];
             if (!url) throw new Error('not found');
 
-            const response = await fetch(url);
+            const [response] = await Promise.all([
+                fetch(url),
+                new Promise(r => setTimeout(r, 240))
+            ]);
             if (!response.ok) throw new Error('not found');
 
-            currentData = await response.json();
+            const rawData = await response.json();
+            currentData = rawData.map((item, idx) => ({ ...item, _idx: idx }));
+
+            if (skeleton) skeleton.classList.add('hidden');
+            if (tableContainer) tableContainer.style.display = 'block';
 
             // Ensure cards are visible
             document.getElementById('searchCard').style.display = 'block';
             document.getElementById('tableCard').style.display = 'block';
 
+            updateQuickStats(currentData, month);
             populateTable(currentData);
             populateTopTables(currentData);
             document.getElementById('searchInput').value = '';
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) clearBtn.classList.add('hidden');
         } catch (error) {
+            if (skeleton) skeleton.classList.add('hidden');
+            if (tableContainer) tableContainer.style.display = 'block';
             currentData = [];
+            updateQuickStats([], month);
             document.getElementById('topStudentsCard').style.display = 'none';
             document.getElementById('writtenTestHeader').style.display = 'none';
             document.getElementById('resultsBody').innerHTML = '';
@@ -818,6 +1726,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        loadInstituteLogo('coaching');
+        loadInstituteLogo('computer');
         loadResults('sst2026'); // Default to latest test: S.ST Test 27-12-2026
         document.getElementById('monthSelect').addEventListener('change', (e) => loadResults(e.target.value));
         document.getElementById('searchInput').addEventListener('input', filterTable);
