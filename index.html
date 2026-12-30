@@ -272,10 +272,13 @@
         <div class="flex flex-wrap justify-between items-center gap-2 mt-4 pt-3 border-t border-indigo-100/80 text-xs md:text-sm text-gray-600 font-medium">
             <span id="resultsCount" class="inline-flex items-center gap-1.5 text-indigo-900 font-semibold">Loading students...</span>
             <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">
-                    📄 Click Name / Score Card for PDF
+                <span class="inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Click Name / Score Card for PDF</span>
                 </span>
-                <span class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full font-semibold">⚡ Live Filter</span>
+                <span class="inline-flex items-center gap-1 text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full font-semibold">Live Filter</span>
             </div>
         </div>
     </div>
@@ -408,51 +411,94 @@
     </div>
 </div>
 
-<!-- Score Card Modal (for In-App WebView Redirect / Auto-Download Fallback) -->
-<div id="scoreCardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-indigo-100 fade-in">
-        <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 px-5 py-4 text-white flex items-center justify-between">
-            <div>
-                <div class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Official Score Card PDF</div>
-                <h3 id="modalStudentName" class="text-lg font-bold truncate">Student Name</h3>
+<!-- Score Card Modal (Clean Professional Sheet, Emoji-Free) -->
+<div id="scoreCardModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200/80 fade-in">
+        <!-- Drag handle on mobile -->
+        <div class="sm:hidden flex justify-center pt-3 pb-1 bg-slate-900">
+            <span class="w-10 h-1 rounded-full bg-white/30"></span>
+        </div>
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 px-5 py-4 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="h-10 w-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] uppercase tracking-widest text-indigo-200/90 font-semibold">Official Score Card</div>
+                    <h3 id="modalStudentName" class="text-base sm:text-lg font-bold truncate text-white">Student Name</h3>
+                </div>
             </div>
-            <button type="button" onclick="closeScoreCardModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer" title="Close">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <button type="button" onclick="closeScoreCardModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer shrink-0" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
+
+        <!-- Modal Body -->
         <div class="p-5 space-y-4">
-            <div class="bg-indigo-50/80 border border-indigo-100 rounded-xl p-3.5 text-sm space-y-1">
-                <div class="flex justify-between gap-2"><span class="text-gray-500 font-medium">Exam:</span><span id="modalExamName" class="font-semibold text-indigo-950 text-right"></span></div>
-                <div class="flex justify-between gap-2"><span class="text-gray-500 font-medium">Rank &amp; Score:</span><span id="modalScoreInfo" class="font-bold text-indigo-700 text-right"></span></div>
+            <!-- Details Grid -->
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
+                <div class="min-w-0">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Examination</div>
+                    <div id="modalExamName" class="text-xs sm:text-sm font-semibold text-slate-800 mt-0.5 leading-snug"></div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Result Summary</div>
+                    <div id="modalScoreInfo" class="text-xs sm:text-sm font-bold text-indigo-700 mt-0.5"></div>
+                </div>
             </div>
-            <p id="modalHelperMsg" class="text-xs text-gray-600 leading-relaxed">
-                App ke andar direct file download block ho sakta hai. Niche diye button se Chrome / browser me open karke apna Score Card PDF download karein:
+
+            <p id="modalHelperMsg" class="text-xs text-slate-500 leading-relaxed">
+                Open in your device browser to download the official PDF score card, or share it directly.
             </p>
+
+            <!-- Clean Action Buttons -->
             <div class="space-y-2.5">
                 <a id="modalOpenBrowserBtn" href="#" target="_blank" rel="noopener external"
-                   class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 shadow-md transition-all cursor-pointer">
-                    <span>🌐 Open Website &amp; Download PDF</span>
+                   class="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm hover:shadow transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span>Open in Browser &amp; Download</span>
                 </a>
-                <a id="modalChromeIntentBtn" href="#"
-                   class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-indigo-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 shadow-sm transition-all cursor-pointer">
-                    <span>🚀 Open Directly in Chrome</span>
-                </a>
+
                 <button type="button" id="modalSharePdfBtn"
-                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all cursor-pointer">
-                    <span>📤 Share / Save PDF File</span>
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                    <span>Share / Save PDF</span>
                 </button>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="modalCopyLinkBtn"
-                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-semibold text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer">
-                        <span>📋 Copy Link</span>
-                    </button>
-                    <button type="button" id="modalDirectSaveBtn"
-                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-semibold text-xs text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors cursor-pointer">
-                        <span>⬇️ Direct Save</span>
-                    </button>
-                </div>
+            </div>
+
+            <!-- Subtle Secondary Actions Row -->
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
+                <a id="modalChromeIntentBtn" href="#"
+                   class="hidden inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:text-indigo-800 py-1 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>Launch Chrome</span>
+                </a>
+                <button type="button" id="modalCopyLinkBtn"
+                        class="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-indigo-700 py-1 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copy Link</span>
+                </button>
+                <button type="button" id="modalDirectSaveBtn"
+                        class="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-indigo-700 py-1 cursor-pointer ml-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Direct Download</span>
+                </button>
             </div>
         </div>
     </div>
@@ -548,8 +594,8 @@
         document.getElementById('modalExamName').textContent = `${meta.testName} (${meta.testDate})`;
         document.getElementById('modalScoreInfo').textContent = `Rank #${student.rank ?? '-'} • ${scoreSummary}`;
         document.getElementById('modalHelperMsg').textContent = isRedirectMode
-            ? 'Agar automatic PDF download start na hua ho, to niche Direct Save par tap karein:'
-            : 'App ke andar direct PDF download block ho sakta hai. Chrome / browser me open karke ya Share karke apna Score Card PDF save karein:';
+            ? 'Your official PDF score card is ready. If download did not start automatically, tap Direct Download below.'
+            : 'In-app browsers may restrict direct file downloads. Open in your phone browser or share the PDF to save it.';
 
         const openBtn = document.getElementById('modalOpenBrowserBtn');
         const chromeIntentBtn = document.getElementById('modalChromeIntentBtn');
@@ -604,9 +650,10 @@
 
         if (isRedirectMode) {
             openBtn.classList.add('hidden');
-            directBtn.classList.remove('col-span-1');
+            directBtn.classList.remove('ml-auto');
         } else {
             openBtn.classList.remove('hidden');
+            directBtn.classList.add('ml-auto');
         }
 
         modal.classList.remove('hidden');
